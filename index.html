@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Head Runner 4-Way</title>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: rgba(13, 19, 32, 0.88);
+      --surface-hover: rgba(25, 35, 56, 0.96);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --good: #34d399;
+      --warn: #fbbf24;
+      --danger: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.09), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(244, 63, 94, 0.07), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    #wrap {
+      width: min(97vw, 1180px);
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #wrap:fullscreen {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      padding: 12px 16px;
+      background: var(--bg);
+      justify-content: center;
+    }
+
+    #hud {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      flex-shrink: 0;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    #statusDot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--warn);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+      flex-shrink: 0;
+    }
+    #statusDot.ready { background: var(--good); box-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
+    #statusDot.error { background: var(--danger); box-shadow: 0 0 10px rgba(244, 63, 94, 0.8); }
+
+    #status {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 340px;
+    }
+
+    #calibNudge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #calibNudge.show { display: inline-flex; }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 130ms ease, border-color 130ms ease, transform 70ms ease;
+    }
+
+    select:hover, button:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.primary {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+    button.primary:hover:not(:disabled) { background: rgba(56, 189, 248, 0.25); }
+    select option { background: #0f1522; color: var(--text); }
+
+    .stage-shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
+      background: #000;
+    }
+
+    #wrap:fullscreen .stage {
+      width: min(100%, calc((100dvh - 82px) * 16 / 9));
+      height: auto;
+    }
+
+    canvas#game {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    #menuDrawer {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: min(352px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: rgba(10, 15, 26, 0.97);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #menuDrawer.hidden { display: none; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 2px;
+    }
+    .drawer-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .menu-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-box.modes-box {
+      background: rgba(56, 189, 248, 0.045);
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+
+    .drawer-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .menu-mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .menu-mode-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .menu-mode-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+    .menu-mode-btn.nightmare.active {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: rgba(244, 63, 94, 0.75);
+      color: #ffe4e6;
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .board-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .board-tabs button {
+      padding: 5px 4px;
+      font-size: 11px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .board-tabs button.active {
+      background: rgba(148, 163, 184, 0.22);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #f8fafc;
+    }
+    .board-tabs button.nightmare.active {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #ffe4e6;
+    }
+
+    .board-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .board-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .board-row .rank { color: var(--accent); font-weight: 700; width: 24px; }
+    .board-row .meta { color: var(--muted); font-size: 11px; }
+    .board-row .pts { font-weight: 800; }
+    .board-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 6px; }
+
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 7, 12, 0.64);
+      backdrop-filter: blur(5px);
+      padding: 12px;
+      overflow-y: auto;
+      transition: opacity 160ms ease;
+      z-index: 5;
+    }
+    .overlay-backdrop.hidden { opacity: 0; pointer-events: none; }
+
+    .card {
+      width: min(95%, 420px);
+      background: rgba(11, 17, 29, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      padding: 20px 22px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 22px; font-weight: 800; }
+
+    .mode-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mode-card {
+      padding: 10px 8px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      text-align: center; display: flex; flex-direction: column; gap: 2px;
+    }
+    .mode-card strong { font-size: 13px; }
+    .mode-card.active {
+      background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe;
+    }
+    .mode-card.nightmare.active {
+      background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.72); color: #ffe4e6;
+    }
+
+    #faceState {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.12); color: #fde68a;
+    }
+    #faceState.ok {
+      border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: #a7f3d0;
+    }
+
+    #setupStartBtn { width: 100%; padding: 11px 14px; font-size: 14px; font-weight: 700; border-radius: 11px; }
+
+    video, canvas#trackCanvas { display: none; }
+
+    @media (max-width: 720px) {
+      #hud { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+      #status { max-width: 100%; }
+      .top-actions { justify-content: space-between; }
+      #camSelect { max-width: 120px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="hud">
+      <div class="status-group">
+        <span id="statusDot"></span>
+        <span id="status">Loading...</span>
+        <button id="calibNudge" type="button" title="Tracking jitter detected">Recalibrate?</button>
+      </div>
+      <div class="top-actions">
+        <select id="camSelect" title="Camera"></select>
+        <button id="pauseBtn" type="button">Pause</button>
+        <button id="calibrateBtn" type="button" class="primary">Calibrate</button>
+        <button id="menuBtn" type="button">Menu</button>
+      </div>
+    </div>
+
+    <div class="stage-shell">
+      <div class="stage">
+        <canvas id="game" width="1280" height="720"></canvas>
+
+        <aside id="menuDrawer" class="hidden" aria-label="Game Menu">
+          <div class="drawer-head">
+            <h3>MENU</h3>
+            <button id="closeMenuBtn" type="button" style="padding:3px 8px;">✕</button>
+          </div>
+
+          <section class="menu-box modes-box" aria-label="Play Mode">
+            <div class="drawer-label">Play Mode</div>
+            <div class="menu-mode-row">
+              <button id="menuEasy" type="button" class="menu-mode-btn active">Easy</button>
+              <button id="menuHard" type="button" class="menu-mode-btn">Hard</button>
+              <button id="menuNightmare" type="button" class="menu-mode-btn nightmare">Nightmare</button>
+            </div>
+          </section>
+
+          <section class="menu-box" aria-label="Controls">
+            <div class="drawer-label">Controls</div>
+            <div class="drawer-grid">
+              <button id="restartBtn" type="button" class="primary">Restart</button>
+              <button id="fsBtn" type="button">Fullscreen</button>
+              <button id="sfxBtn" type="button" class="primary">SFX: On</button>
+              <button id="musicBtn" type="button" class="primary">Music: On</button>
+            </div>
+            <div class="slider-row">
+              <label for="sensSlider"><span>Sensitivity</span><span id="sensVal">1.15x</span></label>
+              <input id="sensSlider" type="range" min="0.7" max="1.8" step="0.05" value="1.15" />
+            </div>
+          </section>
+
+          <section class="menu-box" aria-label="Scoreboard">
+            <div class="drawer-label" id="boardHeading">Scoreboard — Easy</div>
+            <div class="board-tabs">
+              <button id="tabEasy" type="button" class="active">Easy</button>
+              <button id="tabHard" type="button">Hard</button>
+              <button id="tabNightmare" type="button" class="nightmare">Nightmare</button>
+            </div>
+            <ol id="boardList" class="board-list"></ol>
+            <button id="clearBoardBtn" type="button" style="width:100%;font-size:11.5px;color:#fda4af;">Clear Saved Scores</button>
+          </section>
+        </aside>
+
+        <div id="setupOverlay" class="overlay-backdrop">
+          <div class="card">
+            <h2>Head Runner 4-Way</h2>
+            <div class="mode-picker">
+              <button id="pickEasy" type="button" class="mode-card active"><strong>Easy</strong></button>
+              <button id="pickHard" type="button" class="mode-card"><strong>Hard</strong></button>
+              <button id="pickNightmare" type="button" class="mode-card nightmare"><strong>Nightmare</strong></button>
+            </div>
+            <div id="faceState">Waiting for face...</div>
+            <button id="setupStartBtn" type="button" class="primary" disabled>Play</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="trackCanvas" width="256" height="144"></canvas>
+    <video id="video" playsinline muted></video>
+  </div>
+
+  <script type="module">
+    const isMobileLike = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    const wrapEl = document.getElementById("wrap");
+    const statusEl = document.getElementById("status");
+    const statusDot = document.getElementById("statusDot");
+    const calibNudge = document.getElementById("calibNudge");
+    const camSelect = document.getElementById("camSelect");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const calibrateBtn = document.getElementById("calibrateBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const menuDrawer = document.getElementById("menuDrawer");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const fsBtn = document.getElementById("fsBtn");
+    const sfxBtn = document.getElementById("sfxBtn");
+    const musicBtn = document.getElementById("musicBtn");
+    const menuEasy = document.getElementById("menuEasy");
+    const menuHard = document.getElementById("menuHard");
+    const menuNightmare = document.getElementById("menuNightmare");
+    const sensSlider = document.getElementById("sensSlider");
+    const sensVal = document.getElementById("sensVal");
+    const boardHeading = document.getElementById("boardHeading");
+    const tabNightmare = document.getElementById("tabNightmare");
+    const tabHard = document.getElementById("tabHard");
+    const tabEasy = document.getElementById("tabEasy");
+    const boardList = document.getElementById("boardList");
+    const clearBoardBtn = document.getElementById("clearBoardBtn");
+
+    const setupOverlay = document.getElementById("setupOverlay");
+    const pickEasy = document.getElementById("pickEasy");
+    const pickHard = document.getElementById("pickHard");
+    const pickNightmare = document.getElementById("pickNightmare");
+    const faceStateEl = document.getElementById("faceState");
+    const setupStartBtn = document.getElementById("setupStartBtn");
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const trackCanvas = document.getElementById("trackCanvas");
+    if (isMobileLike) { trackCanvas.width = 192; trackCanvas.height = 108; }
+    const trackCtx = trackCanvas.getContext("2d", { alpha: false });
+    const video = document.getElementById("video");
+
+    const HARD_START_SPEED = 0.54;
+    const MODES = {
+      easy: {
+        label: "EASY", startSpeed: 0.26, maxSpeed: HARD_START_SPEED, rampPerScore: 0.00045,
+        minGapZ: 0.52, spawnBase: 2.15, spawnMin: 1.15, spawnFactor: 0.85, blockChance: 0.52,
+        bestKey: "hr4_best_easy", boardKey: "hr4_lb_easy"
+      },
+      hard: {
+        label: "HARD", startSpeed: HARD_START_SPEED, maxSpeed: Infinity, rampPerScore: 0.0009,
+        minGapZ: 0.70, spawnBase: 1.42, spawnMin: 0.65, spawnFactor: 0.48, blockChance: 0.62,
+        bestKey: "hr4_best_hard", boardKey: "hr4_lb_hard"
+      },
+      nightmare: {
+        label: "NIGHTMARE", startSpeed: 0.78, maxSpeed: Infinity, rampPerScore: 0.00145,
+        minGapZ: 0.86, spawnBase: 1.02, spawnMin: 0.42, spawnFactor: 0.36, blockChance: 0.78,
+        bestKey: "hr4_best_nightmare", boardKey: "hr4_lb_nightmare"
+      }
+    };
+
+    const CURSOR_SMOOTH = 14.5;
+    const CURSOR_MAX_STEP = 12.0;
+    const BOUND_X = 560;
+    const BOUND_Y = 312;
+    const PLAYER_RADIUS = 36;
+
+    const vignetteCanvas = document.createElement("canvas");
+    vignetteCanvas.width = canvas.width;
+    vignetteCanvas.height = canvas.height;
+    {
+      const vctx = vignetteCanvas.getContext("2d");
+      const grad = vctx.createRadialGradient(
+        canvas.width * 0.5, canvas.height * 0.48, canvas.width * 0.16,
+        canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.72
+      );
+      grad.addColorStop(0, "rgba(5, 7, 12, 0.06)");
+      grad.addColorStop(0.68, "rgba(5, 7, 12, 0.30)");
+      grad.addColorStop(1, "rgba(5, 7, 12, 0.72)");
+      vctx.fillStyle = grad;
+      vctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function safeStorageGet(k, fallback = "") {
+      try { return localStorage.getItem(k) ?? fallback; } catch (_) { return fallback; }
+    }
+    function safeStorageSet(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
+    }
+
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let musicEnabled = true;
+    let musicTimer = null;
+    let arpStep = 0;
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch (_) { return null; }
+    }
+
+    function unlockAudioOnGesture() {
+      ensureAudio();
+      if (musicEnabled) startMusicLoop();
+    }
+    window.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+
+    function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.06, endFreq = null) {
+      if (!sfxEnabled) return;
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    function startMusicLoop() {
+      if (musicTimer || !musicEnabled) return;
+      const notes = [110, 130.81, 164.81, 196, 110, 146.83, 174.61, 164.81];
+      musicTimer = setInterval(() => {
+        if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
+        try {
+          const ac = audioCtx;
+          const now = ac.currentTime;
+          const freq = notes[arpStep % notes.length];
+          arpStep++;
+          const isActiveRun = phase === "playing" && !paused && !gameOver && calibTimer <= 0;
+          const isNightmare = modeKey === "nightmare";
+          const osc = ac.createOscillator();
+          const filter = ac.createBiquadFilter();
+          const gain = ac.createGain();
+          osc.type = isActiveRun ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(isNightmare && isActiveRun ? freq * 1.5 : freq, now);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(
+            isActiveRun ? (isNightmare ? 920 : 540) + Math.min(950, speed * 1100) : 280,
+            now
+          );
+          gain.gain.setValueAtTime(isActiveRun ? (isNightmare ? 0.022 : 0.018) : 0.009, now);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.25);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } catch (_) {}
+      }, modeKey === "nightmare" ? 210 : 260);
+    }
+
+    class OneEuroFilter {
+      constructor(minCutoff = 0.85, beta = 0.055, dCutoff = 1.0) {
+        this.minCutoff = minCutoff; this.beta = beta; this.dCutoff = dCutoff;
+        this.xPrev = null; this.dxPrev = 0; this.tPrev = null;
+      }
+      alpha(cutoff, dt) {
+        const tau = 1 / (2 * Math.PI * cutoff);
+        return 1 / (1 + tau / Math.max(dt, 1e-4));
+      }
+      filter(x, tSec) {
+        if (this.xPrev === null) { this.xPrev = x; this.tPrev = tSec; return x; }
+        const dt = Math.max(1e-4, tSec - this.tPrev);
+        this.tPrev = tSec;
+        const dx = (x - this.xPrev) / dt;
+        const dxHat = this.alpha(this.dCutoff, dt) * dx + (1 - this.alpha(this.dCutoff, dt)) * this.dxPrev;
+        this.dxPrev = dxHat;
+        const a = this.alpha(this.minCutoff + this.beta * Math.abs(dxHat), dt);
+        const xHat = a * x + (1 - a) * this.xPrev;
+        this.xPrev = xHat;
+        return xHat;
+      }
+      reset() { this.xPrev = null; this.dxPrev = 0; this.tPrev = null; }
+    }
+
+    const rollFilter = new OneEuroFilter(0.85, 0.06, 1.0);
+    const pitchFilter = new OneEuroFilter(0.85, 0.06, 1.0);
+    const noseXFilter = new OneEuroFilter(0.75, 0.05, 1.0);
+    const noseYFilter = new OneEuroFilter(0.75, 0.05, 1.0);
+
+    let inputMode = "cam";
+    let faceLandmarker = null;
+    let currentStream = null;
+    let cameraReady = false;
+    let faceDetected = false;
+    let calibratedOnce = false;
+    let phase = "setup";
+    let paused = false;
+    let sensitivity = 1.15;
+    let distanceHint = "";
+    let trackIntervalMs = 33;
+    let lastTrackRunMs = 0;
+
+    const keysDown = new Set();
+    let pointerDragging = false;
+
+    const CALIBRATE_DURATION = 0.72;
+    let calibTimer = 0, calibStartAfter = false;
+    let calibSamples = { nx: 0, ny: 0, roll: 0, pitch: 0, n: 0 };
+
+    const jitterSamples = [];
+    const nudgeTimestamps = [];
+    let jitterScore = 0;
+
+    let rawNose = { x: 0.5, y: 0.5 }, centerOffset = { x: 0.5, y: 0.5 };
+    let rawRoll = 0, neutralRoll = 0, rawPitchRatio = 0.22, neutralPitchRatio = 0.22;
+    let lostFaceSec = 0;
+
+    let playerPos = { x: 0, y: 0 }, targetPos = { x: 0, y: 0 }, prevTarget = { x: 0, y: 0 };
+    let stillHoldSec = 0;
+    const trail = [];
+    let lastVideoTime = -1, inferMs = 0;
+
+    let modeKey = "easy", boardTab = "easy";
+    let bestScores = {
+      easy: Number(safeStorageGet(MODES.easy.bestKey, "0") || 0),
+      hard: Number(safeStorageGet(MODES.hard.bestKey, "0") || 0),
+      nightmare: Number(safeStorageGet(MODES.nightmare.bestKey, "0") || 0)
+    };
+    let score = 0, speed = MODES.easy.startSpeed, spawnTimer = 0.65, gridScroll = 0;
+    let combo = 1, comboTimer = 0, newBestThisRun = false;
+    let gameOver = false, startCountdown = 1.15, shakeTime = 0, flashAlpha = 0;
+    let popups = [];
+    const obstacles = [];
+
+    function activeMode() { return MODES[modeKey] || MODES.easy; }
+    function computeSpeed() {
+      const cfg = activeMode();
+      return Math.min(cfg.maxSpeed, cfg.startSpeed + score * cfg.rampPerScore);
+    }
+
+    function syncModeUI() {
+      pickEasy.classList.toggle("active", modeKey === "easy");
+      pickHard.classList.toggle("active", modeKey === "hard");
+      pickNightmare.classList.toggle("active", modeKey === "nightmare");
+
+      menuEasy.classList.toggle("active", modeKey === "easy");
+      menuHard.classList.toggle("active", modeKey === "hard");
+      menuNightmare.classList.toggle("active", modeKey === "nightmare");
+
+      boardTab = modeKey;
+      renderBoard();
+    }
+
+    function selectMode(nextMode) {
+      modeKey = nextMode;
+      syncModeUI();
+      if (phase === "playing") {
+        toggleMenu(false);
+        resetGame();
+        setStatus(activeMode().label, "ready");
+        addPopup(`${activeMode().label} MODE`, canvas.width / 2, canvas.height / 2 - 58, modeKey === "nightmare" ? "#fb7185" : "#38bdf8");
+      }
+    }
+
+    function loadBoard(key) {
+      try {
+        const raw = JSON.parse(safeStorageGet(MODES[key].boardKey, "[]"));
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+
+    function recordScore(key, pts) {
+      const finalPts = Math.floor(pts);
+      if (finalPts <= 0) return;
+      const prevBest = bestScores[key];
+      const entries = loadBoard(key);
+      entries.push({ score: finalPts, date: new Date().toLocaleDateString([], { month: "short", day: "numeric" }) });
+      entries.sort((a, b) => b.score - a.score);
+      safeStorageSet(MODES[key].boardKey, JSON.stringify(entries.slice(0, 5)));
+      if (finalPts > prevBest) {
+        bestScores[key] = finalPts;
+        safeStorageSet(MODES[key].bestKey, String(finalPts));
+        newBestThisRun = true;
+      }
+    }
+
+    function renderBoard() {
+      tabNightmare.classList.toggle("active", boardTab === "nightmare");
+      tabHard.classList.toggle("active", boardTab === "hard");
+      tabEasy.classList.toggle("active", boardTab === "easy");
+      boardHeading.textContent = `Scoreboard — ${MODES[boardTab].label}`;
+      const rows = loadBoard(boardTab);
+      boardList.innerHTML = rows.length
+        ? rows.map((r, idx) => `<li class="board-row"><span><span class="rank">#${idx + 1}</span><span class="meta">${r.date || ""}</span></span><span class="pts">${r.score}</span></li>`).join("")
+        : `<li class="board-empty">No ${MODES[boardTab].label} runs yet</li>`;
+    }
+
+    function toggleMenu(forceState = null) {
+      const open = forceState !== null ? forceState : menuDrawer.classList.contains("hidden");
+      menuDrawer.classList.toggle("hidden", !open);
+      if (open) {
+        boardTab = modeKey;
+        renderBoard();
+        if (phase === "playing" && !gameOver) paused = true;
+        pauseBtn.textContent = paused ? "Resume" : "Pause";
+      }
+    }
+
+    function setPaused(val) {
+      if (phase !== "playing" || gameOver) return;
+      paused = val;
+      pauseBtn.textContent = paused ? "Resume" : "Pause";
+    }
+
+    function getDirectionLabel(x, y, threshold = 0.22) {
+      const dirs = [];
+      if (y < -threshold) dirs.push("UP"); else if (y > threshold) dirs.push("DOWN");
+      if (x < -threshold) dirs.push("LEFT"); else if (x > threshold) dirs.push("RIGHT");
+      return dirs.length ? dirs.join("-") : "CENTER";
+    }
+
+    function setStatus(text, state = "loading") {
+      statusEl.textContent = text;
+      statusDot.className = state === "ready" ? "ready" : state === "error" ? "error" : "";
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + radius, y);
+      c.arcTo(x + w, y, x + w, y + h, radius);
+      c.arcTo(x + w, y + h, x, y + h, radius);
+      c.arcTo(x, y + h, x, y, radius);
+      c.arcTo(x, y, x + w, y, radius);
+      c.closePath();
+    }
+
+    function drawPill(x, y, text, opts = {}) {
+      const {
+        bg = "rgba(10, 15, 26, 0.72)", border = "rgba(148, 163, 184, 0.24)",
+        color = "#f1f5f9", font = "600 13px system-ui, sans-serif", padX = 12, h = 32
+      } = opts;
+      ctx.font = font;
+      const w = ctx.measureText(text).width + padX * 2;
+      roundRect(ctx, x, y, w, h, h / 2);
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = border; ctx.stroke();
+      ctx.fillStyle = color; ctx.textBaseline = "middle";
+      ctx.fillText(text, x + padX, y + h / 2 + 0.5);
+      ctx.textBaseline = "alphabetic";
+      return w;
+    }
+
+    async function populateCameras(preferredId = "") {
+      if (!navigator.mediaDevices?.enumerateDevices) return "";
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === "videoinput");
+      camSelect.innerHTML = "";
+      for (const c of cams) {
+        const opt = document.createElement("option");
+        opt.value = c.deviceId;
+        opt.textContent = c.label || `Camera (${c.deviceId.slice(0, 8)})`;
+        camSelect.appendChild(opt);
+      }
+      const obs = cams.find(d => /obs/i.test(d.label));
+      const target = preferredId || obs?.deviceId || cams[0]?.deviceId || "";
+      if (target) camSelect.value = target;
+      return target;
+    }
+
+    async function startCamera(deviceId = "") {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("No getUserMedia API");
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+      const baseVideo = {
+        width: { ideal: isMobileLike ? 480 : 640, max: 1280 },
+        height: { ideal: isMobileLike ? 360 : 360, max: 720 },
+        frameRate: { ideal: 30, max: 30 }
+      };
+      let stream = null;
+      if (deviceId) {
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { ...baseVideo, deviceId: { exact: deviceId } }, audio: false }); }
+        catch (_) { stream = null; }
+      }
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { ...baseVideo, facingMode: "user" }, audio: false });
+      currentStream = stream;
+      video.srcObject = currentStream;
+      await video.play();
+      cameraReady = true;
+      lastVideoTime = -1;
+      const activeId = currentStream.getVideoTracks()[0]?.getSettings()?.deviceId || deviceId;
+      await populateCameras(activeId);
+    }
+
+    async function initModel() {
+      const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+      const vision = await visionMod.FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+      );
+      const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+      const delegates = isMobileLike ? ["CPU", "GPU"] : ["GPU", "CPU"];
+      for (const delegate of delegates) {
+        try {
+          faceLandmarker = await visionMod.FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath, delegate }, runningMode: "VIDEO", numFaces: 1
+          });
+          return;
+        } catch (err) { if (delegate === delegates[delegates.length - 1]) throw err; }
+      }
+    }
+
+    function softDeadzone(v, dz = 0.09) {
+      const abs = Math.abs(v);
+      if (abs <= dz) return 0;
+      return Math.sign(v) * Math.min(1, (abs - dz) / (1 - dz));
+    }
+
+    function updateSetupUI() {
+      if (phase !== "setup" || inputMode !== "cam") return;
+      if (!cameraReady || !faceLandmarker) {
+        faceStateEl.textContent = "Camera unavailable";
+        faceStateEl.classList.remove("ok");
+        setupStartBtn.disabled = false;
+      } else if (faceDetected) {
+        faceStateEl.textContent = distanceHint ? `Face locked • ${distanceHint}` : "Face locked";
+        faceStateEl.classList.add("ok");
+        setupStartBtn.disabled = false;
+      } else {
+        faceStateEl.textContent = "Center your face";
+        faceStateEl.classList.remove("ok");
+        setupStartBtn.disabled = false;
+      }
+    }
+
+    function maybeSuggestCalibration(nowMs) {
+      if (inputMode !== "cam" || phase !== "playing" || paused || gameOver || calibTimer > 0) return;
+      const cutoff = nowMs - 60000;
+      while (nudgeTimestamps.length && nudgeTimestamps[0] < cutoff) nudgeTimestamps.shift();
+      if (nudgeTimestamps.length >= 2) return;
+      if (jitterScore > 0.48) {
+        nudgeTimestamps.push(nowMs); jitterScore = 0; calibNudge.classList.add("show");
+      }
+    }
+
+    function startCalibration(startGameAfter = false) {
+      unlockAudioOnGesture();
+      calibNudge.classList.remove("show");
+      jitterSamples.length = 0; jitterScore = 0; stillHoldSec = 0;
+      toggleMenu(false); paused = false; pauseBtn.textContent = "Pause";
+      setupOverlay.classList.add("hidden");
+
+      if (inputMode !== "cam" || !faceDetected) {
+        inputMode = inputMode === "cam" ? "keys" : inputMode;
+        calibratedOnce = true; phase = "playing";
+        setStatus(activeMode().label, "ready");
+        resetGame(); return;
+      }
+      calibTimer = CALIBRATE_DURATION; calibStartAfter = startGameAfter;
+      calibSamples = { nx: rawNose.x, ny: rawNose.y, roll: rawRoll, pitch: rawPitchRatio, n: 1 };
+      playTone(540, 0.06, "sine", 0.04, 720);
+    }
+
+    function finishCalibration() {
+      const n = Math.max(1, calibSamples.n);
+      centerOffset = { x: calibSamples.nx / n, y: calibSamples.ny / n };
+      neutralRoll = calibSamples.roll / n; neutralPitchRatio = calibSamples.pitch / n;
+      rollFilter.reset(); pitchFilter.reset(); noseXFilter.reset(); noseYFilter.reset();
+      calibratedOnce = true; calibTimer = 0;
+      addPopup("LOCKED", canvas.width / 2, canvas.height / 2 - 58, "#38bdf8");
+      playTone(740, 0.08, "triangle", 0.05, 980);
+      if (calibStartAfter || phase === "setup") {
+        phase = "playing"; setStatus(activeMode().label, "ready"); resetGame();
+      }
+      calibStartAfter = false;
+    }
+
+    function updateTracking(nowMs, dt) {
+      if (phase !== "playing" || !calibratedOnce || paused || calibTimer > 0) {
+        if (inputMode === "cam" && calibTimer > 0 && cameraReady && faceLandmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+          lastVideoTime = video.currentTime;
+          trackCtx.save(); trackCtx.scale(-1, 1);
+          trackCtx.drawImage(video, -trackCanvas.width, 0, trackCanvas.width, trackCanvas.height);
+          trackCtx.restore();
+          const res = faceLandmarker.detectForVideo(trackCanvas, nowMs);
+          const lm = res.faceLandmarks?.[0];
+          if (lm) {
+            const nose = lm[1], lEye = lm[33], rEye = lm[263];
+            const dx = rEye.x - lEye.x, dy = rEye.y - lEye.y;
+            const span = Math.max(0.02, Math.hypot(dx, dy));
+            calibSamples.nx += nose.x; calibSamples.ny += nose.y;
+            calibSamples.roll += Math.atan2(dy, dx);
+            calibSamples.pitch += (nose.y - (lEye.y + rEye.y) * 0.5) / span;
+            calibSamples.n++;
+          }
+          calibTimer -= dt;
+          if (calibTimer <= 0) finishCalibration();
+        }
+        return;
+      }
+
+      if (inputMode === "keys") {
+        let kx = 0, ky = 0;
+        if (keysDown.has("arrowleft") || keysDown.has("a")) kx -= 1;
+        if (keysDown.has("arrowright") || keysDown.has("d")) kx += 1;
+        if (keysDown.has("arrowup") || keysDown.has("w")) ky -= 1;
+        if (keysDown.has("arrowdown") || keysDown.has("s")) ky += 1;
+        if (kx || ky) {
+          const mag = Math.hypot(kx, ky);
+          targetPos.x = Math.max(-1, Math.min(1, (kx / mag) * sensitivity));
+          targetPos.y = Math.max(-1, Math.min(1, (ky / mag) * sensitivity));
+        } else if (!pointerDragging) { targetPos.x *= 0.86; targetPos.y *= 0.86; }
+        return;
+      }
+
+      if (!cameraReady || !faceLandmarker || video.readyState < 2) return;
+      if (nowMs - lastTrackRunMs < trackIntervalMs) return;
+      if (video.currentTime === lastVideoTime) {
+        lostFaceSec += dt;
+        if (lostFaceSec > 1.8) { faceDetected = false; targetPos.x *= 0.9; targetPos.y *= 0.9; updateSetupUI(); }
+        return;
+      }
+      lastVideoTime = video.currentTime; lastTrackRunMs = nowMs;
+
+      trackCtx.save(); trackCtx.scale(-1, 1);
+      trackCtx.drawImage(video, -trackCanvas.width, 0, trackCanvas.width, trackCanvas.height);
+      trackCtx.restore();
+
+      const t0 = performance.now();
+      const faceRes = faceLandmarker.detectForVideo(trackCanvas, nowMs);
+      inferMs = performance.now() - t0;
+
+      if (inferMs > 75) trackIntervalMs = 100;
+      else if (inferMs > 42) trackIntervalMs = 66;
+      else trackIntervalMs = 33;
+
+      const lm = faceRes.faceLandmarks?.[0];
+      if (!lm) {
+        lostFaceSec += dt;
+        if (lostFaceSec > 0.6) faceDetected = false;
+        if (lostFaceSec > 1.8) { targetPos.x *= 0.9; targetPos.y *= 0.9; }
+        updateSetupUI(); return;
+      }
+
+      faceDetected = true; lostFaceSec = 0;
+      const tSec = nowMs / 1000;
+      const nose = lm[1], leftEye = lm[33], rightEye = lm[263];
+      const dx = rightEye.x - leftEye.x, dy = rightEye.y - leftEye.y;
+      const eyeSpan = Math.max(0.02, Math.hypot(dx, dy));
+      distanceHint = eyeSpan > 0.34 ? "too close" : eyeSpan < 0.085 ? "move closer" : "good distance";
+
+      rawNose = { x: noseXFilter.filter(nose.x, tSec), y: noseYFilter.filter(nose.y, tSec) };
+      rawRoll = rollFilter.filter(Math.atan2(dy, dx), tSec);
+      rawPitchRatio = pitchFilter.filter((nose.y - (leftEye.y + rightEye.y) * 0.5) / eyeSpan, tSec);
+
+      const rawX = (((rawRoll - neutralRoll) / 0.24) * 0.52 + ((rawNose.x - centerOffset.x) * 3.2) * 0.48) * sensitivity;
+      const rawY = (((rawPitchRatio - neutralPitchRatio) / 0.20) * 0.52 + ((rawNose.y - centerOffset.y) * 3.4) * 0.48) * sensitivity;
+
+      const stepDelta = Math.hypot(rawX - prevTarget.x, rawY - prevTarget.y);
+      if (Math.abs(rawX) < 0.14 && Math.abs(rawY) < 0.14 && stepDelta < 0.045) {
+        stillHoldSec += dt;
+        const k = 1 - Math.exp(-0.22 * dt);
+        neutralRoll += (rawRoll - neutralRoll) * k; neutralPitchRatio += (rawPitchRatio - neutralPitchRatio) * k;
+        centerOffset.x += (rawNose.x - centerOffset.x) * k; centerOffset.y += (rawNose.y - centerOffset.y) * k;
+      } else { stillHoldSec = Math.max(0, stillHoldSec - dt * 2.5); }
+      prevTarget = { x: rawX, y: rawY };
+
+      if (stillHoldSec > 0.22 && Math.abs(rawX) < 0.11 && Math.abs(rawY) < 0.11) {
+        targetPos.x = 0; targetPos.y = 0;
+      } else {
+        targetPos.x = Math.max(-1, Math.min(1, softDeadzone(rawX, 0.09)));
+        targetPos.y = Math.max(-1, Math.min(1, softDeadzone(rawY, 0.09)));
+      }
+
+      jitterSamples.push(stepDelta);
+      if (jitterSamples.length > 35) jitterSamples.shift();
+      const reversals = jitterSamples.filter(d => d > 0.30).length;
+      if (reversals >= 10) jitterScore += dt * 0.45;
+      else jitterScore = Math.max(0, jitterScore - dt * 0.28);
+      maybeSuggestCalibration(nowMs);
+    }
+
+    function spawnGate() {
+      const cfg = activeMode();
+      const farthestZ = obstacles.reduce((m, o) => Math.max(m, o.z), 0);
+      if (farthestZ > cfg.minGapZ) return;
+      const openGx = [-1, 0, 1][Math.floor(Math.random() * 3)];
+      const openGy = [-1, 0, 1][Math.floor(Math.random() * 3)];
+      const blocks = [];
+      for (const gy of [-1, 0, 1]) {
+        for (const gx of [-1, 0, 1]) {
+          if (gx === openGx && gy === openGy) continue;
+          if (Math.random() < cfg.blockChance) blocks.push({ gx, gy });
+        }
+      }
+      if (!blocks.length) blocks.push({ gx: 0, gy: 0 });
+      obstacles.push({ z: 1.0, blocks, passed: false, nearChecked: false });
+    }
+
+    function resetGame() {
+      const cfg = activeMode();
+      obstacles.length = 0; popups = []; trail.length = 0; jitterSamples.length = 0;
+      jitterScore = 0; stillHoldSec = 0; score = 0; speed = cfg.startSpeed;
+      spawnTimer = modeKey === "nightmare" ? 0.35 : modeKey === "easy" ? 0.85 : 0.55;
+      startCountdown = 1.1; combo = 1; comboTimer = 0; newBestThisRun = false;
+      paused = false; pauseBtn.textContent = "Pause"; shakeTime = 0; flashAlpha = 0; gameOver = false;
+      playTone(modeKey === "nightmare" ? 260 : 440, 0.09, "sawtooth", 0.05, 660);
+    }
+
+    function getObstacleRect(o, cell) {
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      const p = 1 - o.z, scale = Math.pow(p, 1.85);
+      const cellW = 68 + scale * (BOUND_X * 0.98);
+      const cellH = 40 + scale * (BOUND_Y * 0.98);
+      return { x: cx + cell.gx * cellW - cellW * 0.45, y: cy + cell.gy * cellH - cellH * 0.45, w: cellW * 0.90, h: cellH * 0.90 };
+    }
+
+    function addPopup(text, x, y, color = "#34d399") { popups.push({ text, x, y, color, life: 0.72 }); }
+
+    function updateGame(dt) {
+      const dx = (targetPos.x - playerPos.x) * (1 - Math.exp(-CURSOR_SMOOTH * dt));
+      const dy = (targetPos.y - playerPos.y) * (1 - Math.exp(-CURSOR_SMOOTH * dt));
+      const maxStep = CURSOR_MAX_STEP * dt, mag = Math.hypot(dx, dy);
+      if (mag > maxStep) { playerPos.x += (dx / mag) * maxStep; playerPos.y += (dy / mag) * maxStep; }
+      else { playerPos.x += dx; playerPos.y += dy; }
+      if (targetPos.x === 0 && Math.abs(playerPos.x) < 0.004) playerPos.x = 0;
+      if (targetPos.y === 0 && Math.abs(playerPos.y) < 0.004) playerPos.y = 0;
+      playerPos.x = Math.max(-1, Math.min(1, playerPos.x));
+      playerPos.y = Math.max(-1, Math.min(1, playerPos.y));
+
+      const px = canvas.width / 2 + playerPos.x * BOUND_X, py = canvas.height / 2 + playerPos.y * BOUND_Y;
+      trail.push({ x: px, y: py });
+      if (trail.length > 10) trail.shift();
+
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+      if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 1.8);
+      for (let i = popups.length - 1; i >= 0; i--) {
+        popups[i].y -= dt * 62; popups[i].life -= dt;
+        if (popups[i].life <= 0) popups.splice(i, 1);
+      }
+
+      if (phase !== "playing" || calibTimer > 0 || paused || gameOver) { gridScroll = (gridScroll + dt * 0.6) % 1; return; }
+      if (comboTimer > 0) { comboTimer = Math.max(0, comboTimer - dt); if (!comboTimer) combo = 1; }
+      if (startCountdown > 0) { startCountdown = Math.max(0, startCountdown - dt); gridScroll = (gridScroll + dt * 1.4) % 1; return; }
+
+      const cfg = activeMode();
+      score += dt * (modeKey === "nightmare" ? 26 : 18) * combo;
+      speed = computeSpeed();
+      gridScroll = (gridScroll + dt * speed * 4) % 1;
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) { spawnGate(); spawnTimer = Math.max(cfg.spawnMin, cfg.spawnBase - speed * cfg.spawnFactor); }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.z -= dt * speed;
+        if (!o.passed && o.z <= 0.16 && o.z >= 0.03) {
+          let nearMiss = false;
+          for (const b of o.blocks) {
+            const r = getObstacleRect(o, b);
+            const d = Math.hypot(px - Math.max(r.x, Math.min(px, r.x + r.w)), py - Math.max(r.y, Math.min(py, r.y + r.h)));
+            if (d < PLAYER_RADIUS) {
+              gameOver = true; shakeTime = 0.34; flashAlpha = 0.62;
+              playTone(150, 0.3, "sawtooth", 0.09, 55);
+              recordScore(modeKey, score); renderBoard(); break;
+            }
+            if (d < PLAYER_RADIUS + 34) nearMiss = true;
+          }
+          if (!gameOver && nearMiss && !o.nearChecked) {
+            o.nearChecked = true; combo = Math.min(4, combo + 1); comboTimer = 4.2;
+            const bonus = 25 * combo; score += bonus;
+            addPopup(`CLOSE x${combo} +${bonus}`, px, py - 48, "#34d399");
+            playTone(760 + combo * 90, 0.11, "triangle", 0.06, 1140);
+          }
+        }
+        if (o.z <= 0.02) {
+          if (!o.passed) { o.passed = true; score += 15 * combo; playTone(520, 0.05, "sine", 0.025, 640); }
+          obstacles.splice(i, 1);
+        }
+      }
+    }
+
+    function drawBoundaryBarrier(cx, cy) {
+      const left = cx - BOUND_X, right = cx + BOUND_X, top = cy - BOUND_Y, bottom = cy + BOUND_Y;
+      const w = BOUND_X * 2, h = BOUND_Y * 2;
+      const isNightmare = modeKey === "nightmare";
+      ctx.save();
+      ctx.fillStyle = "rgba(5, 7, 12, 0.18)";
+      ctx.fillRect(0, 0, canvas.width, top); ctx.fillRect(0, bottom, canvas.width, canvas.height - bottom);
+      ctx.fillRect(0, top, left, h); ctx.fillRect(right, top, canvas.width - right, h);
+      ctx.strokeStyle = isNightmare ? "rgba(244, 63, 94, 0.65)" : "rgba(56, 189, 248, 0.48)";
+      ctx.lineWidth = 3; ctx.setLineDash([14, 8]);
+      roundRect(ctx, left, top, w, h, 16); ctx.stroke(); ctx.setLineDash([]);
+      const bLen = 36; ctx.strokeStyle = isNightmare ? "#fda4af" : "#7dd3fc"; ctx.lineWidth = 5;
+      for (const [x, y, sx, sy] of [[left, top, 1, 1], [right, top, -1, 1], [left, bottom, 1, -1], [right, bottom, -1, -1]]) {
+        ctx.beginPath(); ctx.moveTo(x + sx * bLen, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * bLen); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render(fps) {
+      const cfg = activeMode(), bestScore = bestScores[modeKey], isNightmare = modeKey === "nightmare";
+      ctx.save();
+      if (shakeTime > 0) {
+        const mag = (shakeTime / 0.34) * (isNightmare ? 16 : 12);
+        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
+      if (inputMode === "cam" && cameraReady && video.readyState >= 2) {
+        ctx.save(); ctx.scale(-1, 1); ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height); ctx.restore();
+      } else { ctx.fillStyle = "#05070c"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(vignetteCanvas, 0, 0);
+
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      ctx.strokeStyle = isNightmare ? "rgba(244, 63, 94, 0.24)" : "rgba(56, 189, 248, 0.20)";
+      ctx.lineWidth = 2;
+      for (const g of [-1.5, -0.5, 0.5, 1.5]) {
+        ctx.beginPath(); ctx.moveTo(cx + g * 110, cy - 62); ctx.lineTo(cx + g * 620, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - 185, cy + g * 62); ctx.lineTo(canvas.width, cy + g * 360); ctx.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const t = (i + gridScroll) / 6;
+        ctx.strokeStyle = isNightmare ? `rgba(244, 63, 94, ${0.08 + t * 0.24})` : `rgba(56, 189, 248, ${0.07 + t * 0.22})`;
+        ctx.strokeRect(cx - (360 + Math.pow(t, 1.8) * 900) / 2, cy - (200 + Math.pow(t, 1.8) * 500) / 2, 360 + Math.pow(t, 1.8) * 900, 200 + Math.pow(t, 1.8) * 500);
+      }
+      drawBoundaryBarrier(cx, cy);
+
+      obstacles.sort((a, b) => b.z - a.z);
+      for (const o of obstacles) {
+        const p = 1 - o.z, isNear = o.z <= 0.20 && o.z >= 0.03;
+        for (const b of o.blocks) {
+          const r = getObstacleRect(o, b);
+          roundRect(ctx, r.x, r.y, r.w, r.h, Math.max(4, Math.pow(p, 1.5) * 18));
+          ctx.fillStyle = isNear ? `rgba(251, 113, 133, ${0.56 + p * 0.36})` : `rgba(244, 63, 94, ${0.36 + p * 0.52})`;
+          ctx.fill();
+          ctx.strokeStyle = isNear ? "#ffe4e6" : "rgba(253, 164, 175, 0.88)";
+          ctx.lineWidth = Math.max(2, Math.pow(p, 1.85) * (isNear ? 5 : 3.6));
+          ctx.stroke();
+        }
+      }
+
+      if (phase === "playing") {
+        for (let i = 0; i < trail.length - 1; i++) {
+          const t = (i + 1) / trail.length;
+          ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, 12 + t * 18, 0, Math.PI * 2);
+          ctx.fillStyle = isNightmare ? `rgba(251, 113, 133, ${t * 0.24})` : `rgba(56, 189, 248, ${t * 0.22})`;
+          ctx.fill();
+        }
+        const px = cx + playerPos.x * BOUND_X, py = cy + playerPos.y * BOUND_Y;
+        ctx.save(); ctx.shadowColor = isNightmare ? "rgba(244, 63, 94, 0.9)" : "rgba(56, 189, 248, 0.9)"; ctx.shadowBlur = 28;
+        ctx.beginPath(); ctx.arc(px, py, PLAYER_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = isNightmare ? "#fb7185" : "#38bdf8"; ctx.fill(); ctx.restore();
+        ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+      }
+
+      ctx.textAlign = "center"; ctx.font = "800 24px system-ui, sans-serif";
+      for (const pop of popups) {
+        ctx.globalAlpha = Math.min(1, pop.life * 1.5); ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
+      }
+      ctx.globalAlpha = 1; ctx.textAlign = "start";
+
+      if (phase === "playing") {
+        const dirLabel = getDirectionLabel(playerPos.x, playerPos.y);
+        const speedLabel = Number.isFinite(cfg.maxSpeed) ? `${speed.toFixed(2)}/${cfg.maxSpeed.toFixed(2)}` : `${speed.toFixed(2)}/∞`;
+        const scoreW = drawPill(22, 22, `SCORE ${Math.floor(score)}`, { font: "800 18px system-ui, sans-serif", color: "#fff", h: 40, padX: 16 });
+        const bestW = drawPill(22 + scoreW + 10, 22, `BEST ${bestScore}`, { font: "700 15px system-ui, sans-serif", color: "#cbd5e1", h: 40 });
+        if (combo > 1) drawPill(22 + scoreW + bestW + 20, 22, `x${combo} COMBO`, { bg: "rgba(52,211,153,0.2)", border: "rgba(52,211,153,0.55)", color: "#a7f3d0", font: "800 14px system-ui, sans-serif", h: 40 });
+        const dirW = drawPill(22, 72, dirLabel, { font: "700 14px system-ui, sans-serif", h: 34 });
+        drawPill(22 + dirW + 8, 72, `${cfg.label} ${speedLabel}`, {
+          bg: isNightmare ? "rgba(244,63,94,0.22)" : "rgba(10,15,26,0.68)",
+          border: isNightmare ? "rgba(244,63,94,0.6)" : "rgba(148,163,184,0.22)",
+          color: isNightmare ? "#ffe4e6" : "#cbd5e1", font: "600 14px system-ui, sans-serif", h: 34
+        });
+
+        const hz = Math.round(1000 / trackIntervalMs);
+        const perfText = inputMode === "cam" ? `${fps} FPS • ${inferMs.toFixed(0)}ms • ${hz}Hz` : `${fps} FPS`;
+        ctx.font = "600 14px system-ui, sans-serif";
+        drawPill(canvas.width - ctx.measureText(perfText).width - 48, 22, perfText, { color: "#94a3b8", font: "600 14px system-ui, sans-serif", h: 34 });
+      }
+
+      if (calibTimer > 0) {
+        const progress = 1 - calibTimer / CALIBRATE_DURATION;
+        ctx.fillStyle = "rgba(5,7,12,0.45)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath(); ctx.arc(cx, cy - 10, 56, 0, Math.PI * 2); ctx.strokeStyle = "rgba(148,163,184,0.28)"; ctx.lineWidth = 8; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy - 10, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 8; ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 22px system-ui, sans-serif"; ctx.fillText("Hold Center", cx, cy + 78); ctx.textAlign = "start";
+      } else if (phase === "playing" && paused && !gameOver) {
+        ctx.fillStyle = "rgba(5,7,12,0.62)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 54px system-ui, sans-serif"; ctx.fillText("Paused", cx, cy - 8); ctx.textAlign = "start";
+      } else if (phase === "playing" && startCountdown > 0 && !gameOver) {
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 78px system-ui, sans-serif";
+        ctx.fillText(startCountdown > 0.35 ? Math.ceil(startCountdown - 0.25) : "GO!", cx, cy); ctx.textAlign = "start";
+      }
+
+      if (flashAlpha > 0) { ctx.fillStyle = `rgba(244,63,94,${flashAlpha})`; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      if (phase === "playing" && gameOver) {
+        ctx.fillStyle = "rgba(5,7,12,0.72)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        roundRect(ctx, cx - 260, cy - 118, 520, 236, 24);
+        ctx.fillStyle = "rgba(13,19,32,0.94)"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(148,163,184,0.3)"; ctx.stroke();
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 46px system-ui, sans-serif";
+        ctx.fillText(newBestThisRun ? "New Best!" : "Game Over", cx, cy - 36);
+        ctx.font = "600 24px system-ui, sans-serif"; ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(`${cfg.label} Score: ${Math.floor(score)}  •  Best: ${bestScore}`, cx, cy + 18);
+        ctx.font = "500 18px system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+        ctx.fillText("Press R / Space to restart", cx, cy + 68); ctx.textAlign = "start";
+      }
+      ctx.restore();
+    }
+
+    let lastTime = performance.now(), fpsAccum = 0, fpsFrames = 0, shownFps = 0;
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      fpsAccum += dt; fpsFrames++;
+      if (fpsAccum >= 0.5) { shownFps = Math.round(fpsFrames / fpsAccum); fpsAccum = 0; fpsFrames = 0; }
+      updateTracking(now, dt); updateGame(dt); render(shownFps);
+      requestAnimationFrame(loop);
+    }
+
+    async function toggleFullscreen() {
+      try { if (!document.fullscreenElement) await wrapEl.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && phase === "playing" && !gameOver) setPaused(true);
+    });
+    window.addEventListener("pagehide", () => {
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (inputMode !== "keys" || phase !== "playing" || paused || gameOver) return;
+      pointerDragging = true;
+      const rect = canvas.getBoundingClientRect();
+      targetPos.x = Math.max(-1, Math.min(1, (((e.clientX - rect.left) / rect.width) * 2 - 1) * sensitivity));
+      targetPos.y = Math.max(-1, Math.min(1, (((e.clientY - rect.top) / rect.height) * 2 - 1) * sensitivity));
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!pointerDragging || inputMode !== "keys") return;
+      const rect = canvas.getBoundingClientRect();
+      targetPos.x = Math.max(-1, Math.min(1, (((e.clientX - rect.left) / rect.width) * 2 - 1) * sensitivity));
+      targetPos.y = Math.max(-1, Math.min(1, (((e.clientY - rect.top) / rect.height) * 2 - 1) * sensitivity));
+    }, { passive: true });
+    window.addEventListener("pointerup", () => { pointerDragging = false; });
+
+    pickEasy.addEventListener("click", () => selectMode("easy"));
+    pickHard.addEventListener("click", () => selectMode("hard"));
+    pickNightmare.addEventListener("click", () => selectMode("nightmare"));
+
+    menuEasy.addEventListener("click", () => selectMode("easy"));
+    menuHard.addEventListener("click", () => selectMode("hard"));
+    menuNightmare.addEventListener("click", () => selectMode("nightmare"));
+
+    sensSlider.addEventListener("input", () => { sensitivity = Number(sensSlider.value); sensVal.textContent = `${sensitivity.toFixed(2)}x`; });
+    pauseBtn.addEventListener("click", () => setPaused(!paused));
+    calibNudge.addEventListener("click", () => startCalibration(false));
+    setupStartBtn.addEventListener("click", () => startCalibration(true));
+    menuBtn.addEventListener("click", () => toggleMenu());
+    closeMenuBtn.addEventListener("click", () => { toggleMenu(false); if (phase === "playing" && !gameOver) setPaused(false); });
+    tabNightmare.addEventListener("click", () => { boardTab = "nightmare"; renderBoard(); });
+    tabHard.addEventListener("click", () => { boardTab = "hard"; renderBoard(); });
+    tabEasy.addEventListener("click", () => { boardTab = "easy"; renderBoard(); });
+    clearBoardBtn.addEventListener("click", () => { safeStorageSet(MODES[boardTab].boardKey, "[]"); renderBoard(); });
+    camSelect.addEventListener("change", () => { inputMode = "cam"; faceDetected = false; updateSetupUI(); startCamera(camSelect.value).catch(() => {}); });
+    sfxBtn.addEventListener("click", () => { unlockAudioOnGesture(); sfxEnabled = !sfxEnabled; sfxBtn.textContent = sfxEnabled ? "SFX: On" : "SFX: Off"; sfxBtn.classList.toggle("primary", sfxEnabled); });
+    musicBtn.addEventListener("click", () => { unlockAudioOnGesture(); musicEnabled = !musicEnabled; musicBtn.textContent = musicEnabled ? "Music: On" : "Music: Off"; musicBtn.classList.toggle("primary", musicEnabled); if (musicEnabled) startMusicLoop(); });
+    calibrateBtn.addEventListener("click", () => startCalibration(phase === "setup"));
+    fsBtn.addEventListener("click", toggleFullscreen);
+    restartBtn.addEventListener("click", () => { toggleMenu(false); if (phase === "setup") startCalibration(true); else resetGame(); });
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      keysDown.add(k);
+      if (k === "m") { toggleMenu(); return; }
+      if (k === "p") { if (phase === "playing" && !gameOver) { e.preventDefault(); setPaused(!paused); } return; }
+      if (k === "f") { e.preventDefault(); toggleFullscreen(); return; }
+      if (phase === "setup" && (e.key === "Enter" || e.key === " " || k === "c")) { e.preventDefault(); startCalibration(true); return; }
+      if ((k === "r" || e.key === " ") && gameOver) { e.preventDefault(); resetGame(); }
+      else if (k === "c") startCalibration(false);
+    });
+    window.addEventListener("keyup", (e) => keysDown.delete(e.key.toLowerCase()));
+
+    async function init() {
+      syncModeUI();
+      requestAnimationFrame(loop);
+      try {
+        const preTarget = await populateCameras();
+        await startCamera(preTarget);
+        await initModel();
+        setStatus("Ready", "ready");
+      } catch (_) {
+        inputMode = "keys";
+        setStatus("Ready", "ready");
+      }
+      updateSetupUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
