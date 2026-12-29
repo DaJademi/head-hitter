@@ -414,7 +414,7 @@
       <div class="stage">
         <canvas id="game" width="1280" height="720"></canvas>
 
-        <aside id="menuDrawer" class="hidden" aria-label="Game Menu">
+        <aside id="menuDrawer" class="hidden" aria-label="HeadHitter Menu">
           <div class="drawer-head">
             <h3>MENU</h3>
             <button id="closeMenuBtn" type="button" style="padding:3px 8px;">✕</button>
@@ -457,7 +457,7 @@
 
         <div id="setupOverlay" class="overlay-backdrop">
           <div class="card">
-            <h2>Head Runner 4-Way</h2>
+            <h2>HeadHitter</h2>
             <div class="mode-picker">
               <button id="pickEasy" type="button" class="mode-card active"><strong>Easy</strong></button>
               <button id="pickHard" type="button" class="mode-card"><strong>Hard</strong></button>
@@ -522,17 +522,17 @@
       easy: {
         label: "EASY", startSpeed: 0.26, maxSpeed: HARD_START_SPEED, rampPerScore: 0.00045,
         minGapZ: 0.52, spawnBase: 2.15, spawnMin: 1.15, spawnFactor: 0.85, blockChance: 0.52,
-        bestKey: "hr4_best_easy", boardKey: "hr4_lb_easy"
+        bestKey: "hh_best_easy", boardKey: "hh_lb_easy"
       },
       hard: {
         label: "HARD", startSpeed: HARD_START_SPEED, maxSpeed: Infinity, rampPerScore: 0.0009,
         minGapZ: 0.70, spawnBase: 1.42, spawnMin: 0.65, spawnFactor: 0.48, blockChance: 0.62,
-        bestKey: "hr4_best_hard", boardKey: "hr4_lb_hard"
+        bestKey: "hh_best_hard", boardKey: "hh_lb_hard"
       },
       nightmare: {
         label: "NIGHTMARE", startSpeed: 0.78, maxSpeed: Infinity, rampPerScore: 0.00145,
         minGapZ: 0.86, spawnBase: 1.02, spawnMin: 0.42, spawnFactor: 0.36, blockChance: 0.78,
-        bestKey: "hr4_best_nightmare", boardKey: "hr4_lb_nightmare"
+        bestKey: "hh_best_nightmare", boardKey: "hh_lb_nightmare"
       }
     };
 
