@@ -10,13 +10,13 @@
   <style>
     :root {
       --bg: #05070c;
-      --surface: rgba(13, 19, 32, 0.88);
+      --surface: rgba(13, 19, 32, 0.9);
       --surface-hover: rgba(25, 35, 56, 0.96);
       --border: rgba(148, 163, 184, 0.22);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-soft: rgba(56, 189, 248, 0.18);
       --good: #34d399;
       --warn: #fbbf24;
       --danger: #f43f5e;
@@ -31,8 +31,6 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100vh;
-      height: 100svh;
       height: 100dvh;
       background:
         radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.09), transparent 42%),
@@ -61,11 +59,9 @@
     #wrap {
       width: min(100%, 1180px);
       height: 100%;
-      max-height: 100%;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin: 0 auto;
     }
 
     #wrap:fullscreen,
@@ -73,7 +69,6 @@
       width: 100vw;
       height: 100dvh;
       max-width: none;
-      max-height: none;
       padding:
         max(8px, env(safe-area-inset-top))
         max(8px, env(safe-area-inset-right))
@@ -94,9 +89,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 7px 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       flex-shrink: 0;
-      width: 100%;
     }
 
     .status-group {
@@ -113,23 +106,21 @@
       height: 8px;
       border-radius: 999px;
       background: var(--warn);
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
       flex-shrink: 0;
     }
-    #statusDot.ready { background: var(--good); box-shadow: 0 0 10px rgba(52, 211, 153, 0.8); }
-    #statusDot.error { background: var(--danger); box-shadow: 0 0 10px rgba(244, 63, 94, 0.8); }
+    #statusDot.ready { background: var(--good); }
+    #statusDot.error { background: var(--danger); }
 
     #status {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 300px;
+      max-width: 280px;
     }
 
     #calibNudge {
       display: none;
       align-items: center;
-      gap: 6px;
       padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid rgba(251, 191, 36, 0.55);
@@ -137,7 +128,6 @@
       color: #fde68a;
       font-size: 11.5px;
       font-weight: 700;
-      cursor: pointer;
     }
     #calibNudge.show { display: inline-flex; }
 
@@ -145,12 +135,11 @@
       display: flex;
       gap: 6px;
       align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      flex-shrink: 0;
     }
 
     select, button {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -159,29 +148,26 @@
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      transition: background 130ms ease, border-color 130ms ease, transform 70ms ease;
       font-family: inherit;
+      white-space: nowrap;
     }
 
     select:hover, button:hover:not(:disabled) {
       background: var(--surface-hover);
       border-color: rgba(148, 163, 184, 0.42);
     }
-    button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.primary {
       background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.45);
+      border-color: rgba(56, 189, 248, 0.55);
       color: #e0f2fe;
     }
-    button.primary:hover:not(:disabled) { background: rgba(56, 189, 248, 0.25); }
     select option { background: #0f1522; color: var(--text); }
 
     .stage-shell {
       flex: 1;
       min-height: 0;
-      min-width: 0;
       width: 100%;
       display: flex;
       align-items: center;
@@ -191,31 +177,14 @@
 
     .stage {
       position: relative;
-      width: 100%;
-      height: auto;
+      width: min(100%, calc((100dvh - 84px) * 16 / 9));
+      aspect-ratio: 16 / 9;
       max-width: 100%;
       max-height: 100%;
-      aspect-ratio: 16 / 9;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
       background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @supports (aspect-ratio: 16 / 9) {
-      .stage {
-        width: min(100%, calc((100dvh - 84px) * 16 / 9));
-      }
-    }
-
-    #wrap:fullscreen .stage,
-    #wrap:-webkit-full-screen .stage {
-      width: min(100%, calc((100dvh - 84px) * 16 / 9));
-      height: auto;
     }
 
     canvas#game {
@@ -224,25 +193,21 @@
       display: block;
       background: #000;
       touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
     }
 
     #menuDrawer {
       position: absolute;
       top: 12px;
       right: 12px;
-      width: min(352px, calc(100% - 24px));
+      width: min(356px, calc(100% - 24px));
       max-height: calc(100% - 24px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: rgba(10, 15, 26, 0.97);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 16px;
       padding: 14px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
       z-index: 8;
       display: flex;
       flex-direction: column;
@@ -254,14 +219,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 2px 2px;
     }
-    .drawer-head h3 {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
+    .drawer-head h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.05em; }
 
     .menu-box {
       background: rgba(255, 255, 255, 0.03);
@@ -272,10 +231,9 @@
       flex-direction: column;
       gap: 8px;
     }
-
     .menu-box.modes-box {
-      background: rgba(56, 189, 248, 0.045);
-      border-color: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.05);
+      border-color: rgba(56, 189, 248, 0.24);
     }
 
     .drawer-label {
@@ -286,17 +244,10 @@
       color: var(--muted);
     }
 
-    .menu-mode-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .menu-mode-btn {
-      padding: 8px 6px;
-      font-size: 12px;
-      border-radius: 9px;
-    }
-    .menu-mode-btn.active {
+    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    .menu-mode-btn.active, .seg-btn.active {
       background: var(--accent-soft);
       border-color: rgba(56, 189, 248, 0.7);
       color: #e0f2fe;
@@ -307,71 +258,17 @@
       color: #ffe4e6;
     }
 
-    .drawer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-    .slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 11.5px;
-      color: var(--muted);
-      padding-top: 2px;
-    }
-    .slider-row label {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .slider-row input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted); }
+    .slider-row label { display: flex; justify-content: space-between; font-weight: 600; color: var(--text); }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    .board-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-    .board-tabs button {
-      padding: 5px 4px;
-      font-size: 11px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.025);
-    }
-    .board-tabs button.active {
-      background: rgba(148, 163, 184, 0.22);
-      border-color: rgba(148, 163, 184, 0.55);
-      color: #f8fafc;
-    }
-    .board-tabs button.nightmare.active {
-      background: rgba(244, 63, 94, 0.2);
-      border-color: rgba(244, 63, 94, 0.6);
-      color: #ffe4e6;
-    }
-
-    .board-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-    }
+    .board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
     .board-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 9px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(148, 163, 184, 0.12);
     }
     .board-row .rank { color: var(--accent); font-weight: 700; width: 24px; display: inline-block; }
     .board-row .meta { color: var(--muted); font-size: 11px; }
@@ -384,37 +281,36 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(5, 7, 12, 0.64);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: rgba(5, 7, 12, 0.72);
+      backdrop-filter: blur(6px);
       padding: 12px;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      transition: opacity 160ms ease;
       z-index: 5;
     }
     .overlay-backdrop.hidden { opacity: 0; pointer-events: none; }
 
     .card {
-      width: min(100%, 420px);
+      width: min(100%, 430px);
       max-height: 100%;
       overflow-y: auto;
-      background: rgba(11, 17, 29, 0.96);
+      background: rgba(11, 17, 29, 0.97);
       border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 18px;
       padding: 18px 20px;
       text-align: center;
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 20px; font-weight: 800; }
+    .card h2 { margin: 0; font-size: 21px; font-weight: 800; }
 
-    .mode-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .setup-section { text-align: left; display: flex; flex-direction: column; gap: 6px; }
+    .mode-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .mode-card {
-      padding: 10px 6px; border-radius: 12px;
+      padding: 9px 6px; border-radius: 11px;
       border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
-      text-align: center; display: flex; flex-direction: column; gap: 2px;
+      text-align: center;
     }
-    .mode-card strong { font-size: 13px; }
     .mode-card.active {
       background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe;
     }
@@ -422,92 +318,32 @@
       background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.72); color: #ffe4e6;
     }
 
-    #faceState {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
-      margin-bottom: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.12); color: #fde68a;
+    .cam-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 12px;
     }
-    #faceState.ok {
-      border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: #a7f3d0;
-    }
-
-    .setup-hint {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
+    .cam-badge { font-weight: 700; color: var(--warn); }
+    .cam-badge.ok { color: var(--good); }
 
     #setupStartBtn { width: 100%; padding: 11px 14px; font-size: 14px; font-weight: 700; border-radius: 11px; }
 
     video, canvas#trackCanvas { display: none; }
 
-    @media (max-width: 720px) {
-      #hud {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        padding: 7px 9px;
-      }
-      .status-group {
-        justify-content: space-between;
-      }
-      #status { max-width: 100%; }
-      .top-actions {
-        justify-content: space-between;
-        gap: 5px;
-      }
-      .top-actions > button,
-      .top-actions > select {
-        flex: 1 1 auto;
-        min-height: 36px;
-        text-align: center;
-        padding: 6px 8px;
-      }
-      #camSelect {
-        max-width: 120px;
-        font-size: 16px;
-        padding: 4px 6px;
-      }
-      .stage {
-        width: 100%;
-        border-radius: 12px;
-      }
-      .card {
-        padding: 14px 14px;
-        border-radius: 14px;
-      }
-      .card h2 {
-        font-size: 18px;
-        margin-bottom: 10px;
-      }
-      #menuDrawer {
-        top: 6px;
-        right: 6px;
-        left: 6px;
-        width: auto;
-        max-height: calc(100% - 12px);
-        padding: 12px;
-      }
-    }
-
-    @media (max-height: 500px) and (orientation: landscape) {
-      #hud {
-        padding: 4px 10px;
-      }
-      .stage {
-        width: min(100%, calc((100dvh - 58px) * 16 / 9));
-      }
-      .card {
-        padding: 10px 14px;
-      }
-      .card h2 {
-        font-size: 16px;
-        margin-bottom: 8px;
-      }
-      .setup-hint {
-        display: none;
-      }
+    @media (max-width: 760px) {
+      #hud { flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 9px; }
+      .status-group { justify-content: space-between; }
+      .top-actions { overflow-x: auto; justify-content: flex-start; padding-bottom: 2px; }
+      .top-actions::-webkit-scrollbar { display: none; }
+      #camSelect { max-width: 130px; font-size: 14px; }
+      .stage { width: 100%; border-radius: 12px; }
+      #menuDrawer { top: 6px; right: 6px; left: 6px; width: auto; max-height: calc(100% - 12px); }
     }
   </style>
 </head>
@@ -517,15 +353,14 @@
       <div class="status-group">
         <span style="display:flex;align-items:center;gap:8px;min-width:0;">
           <span id="statusDot"></span>
-          <span id="status">Loading...</span>
+          <span id="status">Ready</span>
         </span>
-        <button id="calibNudge" type="button" title="Tracking jitter detected">Recalibrate?</button>
+        <button id="calibNudge" type="button">Recenter?</button>
       </div>
       <div class="top-actions">
         <select id="camSelect" title="Camera" aria-label="Camera"></select>
-        <button id="inputToggleBtn" type="button" title="Switch between camera and touch/keys">Touch</button>
+        <button id="calibrateBtn" type="button" class="primary">Center Head</button>
         <button id="pauseBtn" type="button">Pause</button>
-        <button id="calibrateBtn" type="button" class="primary">Calibrate</button>
         <button id="menuBtn" type="button">Menu</button>
       </div>
     </div>
@@ -540,22 +375,24 @@
             <button id="closeMenuBtn" type="button" style="padding:3px 8px;">✕</button>
           </div>
 
-          <section class="menu-box modes-box" aria-label="Play Mode">
+          <section class="menu-box modes-box">
             <div class="drawer-label">Play Mode</div>
-            <div class="menu-mode-row">
+            <div class="seg-3">
               <button id="menuEasy" type="button" class="menu-mode-btn active">Easy</button>
               <button id="menuHard" type="button" class="menu-mode-btn">Hard</button>
               <button id="menuNightmare" type="button" class="menu-mode-btn nightmare">Nightmare</button>
             </div>
           </section>
 
-          <section class="menu-box" aria-label="Controls">
-            <div class="drawer-label">Controls</div>
+          <section class="menu-box">
+            <div class="drawer-label">Steering &amp; Camera</div>
+            <div class="seg-2">
+              <button id="menuInputCam" type="button" class="seg-btn active">Head Cam</button>
+              <button id="menuInputTouch" type="button" class="seg-btn">Touch / Keys</button>
+            </div>
             <div class="drawer-grid">
-              <button id="restartBtn" type="button" class="primary">Restart</button>
-              <button id="fsBtn" type="button">Fullscreen</button>
-              <button id="sfxBtn" type="button" class="primary">SFX: On</button>
-              <button id="musicBtn" type="button" class="primary">Music: On</button>
+              <button id="enableCamBtn" type="button" class="primary">Enable Camera</button>
+              <button id="menuCalibBtn" type="button">Center Head</button>
             </div>
             <div class="slider-row">
               <label for="sensSlider"><span>Sensitivity</span><span id="sensVal">1.15x</span></label>
@@ -563,12 +400,22 @@
             </div>
           </section>
 
-          <section class="menu-box" aria-label="Scoreboard">
+          <section class="menu-box">
+            <div class="drawer-label">Audio &amp; View</div>
+            <div class="drawer-grid">
+              <button id="restartBtn" type="button" class="primary">Restart</button>
+              <button id="fsBtn" type="button">Fullscreen</button>
+              <button id="sfxBtn" type="button" class="primary">SFX: On</button>
+              <button id="musicBtn" type="button" class="primary">Music: On</button>
+            </div>
+          </section>
+
+          <section class="menu-box">
             <div class="drawer-label" id="boardHeading">Scoreboard — Easy</div>
-            <div class="board-tabs">
-              <button id="tabEasy" type="button" class="active">Easy</button>
-              <button id="tabHard" type="button">Hard</button>
-              <button id="tabNightmare" type="button" class="nightmare">Nightmare</button>
+            <div class="seg-3">
+              <button id="tabEasy" type="button" class="seg-btn active">Easy</button>
+              <button id="tabHard" type="button" class="seg-btn">Hard</button>
+              <button id="tabNightmare" type="button" class="seg-btn nightmare">Nightmare</button>
             </div>
             <ol id="boardList" class="board-list"></ol>
             <button id="clearBoardBtn" type="button" style="width:100%;font-size:11.5px;color:#fda4af;">Clear Saved Scores</button>
@@ -578,13 +425,29 @@
         <div id="setupOverlay" class="overlay-backdrop">
           <div class="card">
             <h2>HeadHitter</h2>
-            <div class="mode-picker">
-              <button id="pickEasy" type="button" class="mode-card active"><strong>Easy</strong></button>
-              <button id="pickHard" type="button" class="mode-card"><strong>Hard</strong></button>
-              <button id="pickNightmare" type="button" class="mode-card nightmare"><strong>Nightmare</strong></button>
+
+            <div class="setup-section">
+              <div class="drawer-label">1. Control Method</div>
+              <div class="seg-2">
+                <button id="pickInputCam" type="button" class="seg-btn active">Head Cam</button>
+                <button id="pickInputTouch" type="button" class="seg-btn">Touch / Keys</button>
+              </div>
             </div>
-            <div id="faceState">Waiting for face...</div>
-            <div class="setup-hint">Move your head, or tap &amp; drag directly on the screen to play.</div>
+
+            <div class="cam-row" id="setupCamRow">
+              <span id="faceState" class="cam-badge">Camera off</span>
+              <button id="setupCamBtn" type="button" class="primary" style="padding:5px 10px;">Enable Cam</button>
+            </div>
+
+            <div class="setup-section">
+              <div class="drawer-label">2. Difficulty</div>
+              <div class="mode-picker">
+                <button id="pickEasy" type="button" class="mode-card active"><strong>Easy</strong></button>
+                <button id="pickHard" type="button" class="mode-card"><strong>Hard</strong></button>
+                <button id="pickNightmare" type="button" class="mode-card nightmare"><strong>Nightmare</strong></button>
+              </div>
+            </div>
+
             <button id="setupStartBtn" type="button" class="primary">Play</button>
           </div>
         </div>
@@ -596,40 +459,49 @@
   </div>
 
   <script type="module">
-    const isMobileLike = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobileLike = window.matchMedia("(pointer: coarse)").matches || isIOS || /Android/i.test(navigator.userAgent);
 
     const wrapEl = document.getElementById("wrap");
     const statusEl = document.getElementById("status");
     const statusDot = document.getElementById("statusDot");
     const calibNudge = document.getElementById("calibNudge");
     const camSelect = document.getElementById("camSelect");
-    const inputToggleBtn = document.getElementById("inputToggleBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
     const calibrateBtn = document.getElementById("calibrateBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
     const menuBtn = document.getElementById("menuBtn");
     const menuDrawer = document.getElementById("menuDrawer");
     const closeMenuBtn = document.getElementById("closeMenuBtn");
+
+    const menuEasy = document.getElementById("menuEasy");
+    const menuHard = document.getElementById("menuHard");
+    const menuNightmare = document.getElementById("menuNightmare");
+    const menuInputCam = document.getElementById("menuInputCam");
+    const menuInputTouch = document.getElementById("menuInputTouch");
+    const enableCamBtn = document.getElementById("enableCamBtn");
+    const menuCalibBtn = document.getElementById("menuCalibBtn");
+    const sensSlider = document.getElementById("sensSlider");
+    const sensVal = document.getElementById("sensVal");
     const restartBtn = document.getElementById("restartBtn");
     const fsBtn = document.getElementById("fsBtn");
     const sfxBtn = document.getElementById("sfxBtn");
     const musicBtn = document.getElementById("musicBtn");
-    const menuEasy = document.getElementById("menuEasy");
-    const menuHard = document.getElementById("menuHard");
-    const menuNightmare = document.getElementById("menuNightmare");
-    const sensSlider = document.getElementById("sensSlider");
-    const sensVal = document.getElementById("sensVal");
     const boardHeading = document.getElementById("boardHeading");
-    const tabNightmare = document.getElementById("tabNightmare");
-    const tabHard = document.getElementById("tabHard");
     const tabEasy = document.getElementById("tabEasy");
+    const tabHard = document.getElementById("tabHard");
+    const tabNightmare = document.getElementById("tabNightmare");
     const boardList = document.getElementById("boardList");
     const clearBoardBtn = document.getElementById("clearBoardBtn");
 
     const setupOverlay = document.getElementById("setupOverlay");
+    const pickInputCam = document.getElementById("pickInputCam");
+    const pickInputTouch = document.getElementById("pickInputTouch");
+    const setupCamRow = document.getElementById("setupCamRow");
+    const faceStateEl = document.getElementById("faceState");
+    const setupCamBtn = document.getElementById("setupCamBtn");
     const pickEasy = document.getElementById("pickEasy");
     const pickHard = document.getElementById("pickHard");
     const pickNightmare = document.getElementById("pickNightmare");
-    const faceStateEl = document.getElementById("faceState");
     const setupStartBtn = document.getElementById("setupStartBtn");
 
     const canvas = document.getElementById("game");
@@ -639,22 +511,25 @@
     const trackCtx = trackCanvas.getContext("2d", { alpha: false });
     const video = document.getElementById("video");
 
+    const canFullscreen = Boolean(wrapEl.requestFullscreen || wrapEl.webkitRequestFullscreen);
+    if (!canFullscreen) fsBtn.style.display = "none";
+
     const HARD_START_SPEED = 0.54;
     const MODES = {
       easy: {
         label: "EASY", startSpeed: 0.26, maxSpeed: HARD_START_SPEED, rampPerScore: 0.00045,
         minGapZ: 0.52, spawnBase: 2.15, spawnMin: 1.15, spawnFactor: 0.85, blockChance: 0.52,
-        bestKey: "hr4_best_easy", boardKey: "hr4_lb_easy"
+        bestKey: "hh_best_easy", legacyBestKey: "hr4_best_easy", boardKey: "hh_lb_easy", legacyBoardKey: "hr4_lb_easy"
       },
       hard: {
         label: "HARD", startSpeed: HARD_START_SPEED, maxSpeed: Infinity, rampPerScore: 0.0009,
         minGapZ: 0.70, spawnBase: 1.42, spawnMin: 0.65, spawnFactor: 0.48, blockChance: 0.62,
-        bestKey: "hr4_best_hard", boardKey: "hr4_lb_hard"
+        bestKey: "hh_best_hard", legacyBestKey: "hr4_best_hard", boardKey: "hh_lb_hard", legacyBoardKey: "hr4_lb_hard"
       },
       nightmare: {
         label: "NIGHTMARE", startSpeed: 0.78, maxSpeed: Infinity, rampPerScore: 0.00145,
         minGapZ: 0.86, spawnBase: 1.02, spawnMin: 0.42, spawnFactor: 0.36, blockChance: 0.78,
-        bestKey: "hr4_best_nightmare", boardKey: "hr4_lb_nightmare"
+        bestKey: "hh_best_nightmare", legacyBestKey: "hr4_best_nightmare", boardKey: "hh_lb_nightmare", legacyBoardKey: "hr4_lb_nightmare"
       }
     };
 
@@ -691,6 +566,7 @@
     let sfxEnabled = true;
     let musicEnabled = true;
     let musicTimer = null;
+    let musicTempoMs = 260;
     let arpStep = 0;
 
     function ensureAudio() {
@@ -710,7 +586,6 @@
       if (musicEnabled) startMusicLoop();
     }
     window.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
-    window.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
 
     function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.06, endFreq = null) {
       if (!sfxEnabled) return;
@@ -733,7 +608,11 @@
     }
 
     function startMusicLoop() {
-      if (musicTimer || !musicEnabled) return;
+      const desiredTempo = modeKey === "nightmare" ? 210 : 260;
+      if (musicTimer && musicTempoMs === desiredTempo) return;
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (!musicEnabled) return;
+      musicTempoMs = desiredTempo;
       const notes = [110, 130.81, 164.81, 196, 110, 146.83, 174.61, 164.81];
       musicTimer = setInterval(() => {
         if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
@@ -762,7 +641,7 @@
           osc.start(now);
           osc.stop(now + 0.27);
         } catch (_) {}
-      }, modeKey === "nightmare" ? 210 : 260);
+      }, musicTempoMs);
     }
 
     class OneEuroFilter {
@@ -794,8 +673,9 @@
     const noseXFilter = new OneEuroFilter(0.75, 0.05, 1.0);
     const noseYFilter = new OneEuroFilter(0.75, 0.05, 1.0);
 
-    let inputMode = "cam";
+    let inputMode = isMobileLike ? "keys" : "cam";
     let faceLandmarker = null;
+    let modelLoading = false;
     let currentStream = null;
     let cameraReady = false;
     let faceDetected = false;
@@ -829,10 +709,14 @@
     let lastVideoTime = -1, inferMs = 0;
 
     let modeKey = "easy", boardTab = "easy";
+    function readBestScore(m) {
+      const val = safeStorageGet(MODES[m].bestKey, "") || safeStorageGet(MODES[m].legacyBestKey, "0");
+      return Number(val || 0);
+    }
     let bestScores = {
-      easy: Number(safeStorageGet(MODES.easy.bestKey, "0") || 0),
-      hard: Number(safeStorageGet(MODES.hard.bestKey, "0") || 0),
-      nightmare: Number(safeStorageGet(MODES.nightmare.bestKey, "0") || 0)
+      easy: readBestScore("easy"),
+      hard: readBestScore("hard"),
+      nightmare: readBestScore("nightmare")
     };
     let score = 0, speed = MODES.easy.startSpeed, spawnTimer = 0.65, gridScroll = 0;
     let combo = 1, comboTimer = 0, newBestThisRun = false;
@@ -846,11 +730,22 @@
       return Math.min(cfg.maxSpeed, cfg.startSpeed + score * cfg.rampPerScore);
     }
 
-    function syncInputToggleUI() {
-      const isTouch = inputMode === "keys";
-      inputToggleBtn.textContent = isTouch ? "Cam" : "Touch";
-      inputToggleBtn.classList.toggle("primary", isTouch);
-      calibrateBtn.style.display = isTouch ? "none" : "";
+    function setStatus(text, state = "loading") {
+      statusEl.textContent = text;
+      statusDot.className = state === "ready" ? "ready" : state === "error" ? "error" : "";
+    }
+
+    function syncInputUI() {
+      const isCam = inputMode === "cam";
+      pickInputCam.classList.toggle("active", isCam);
+      pickInputTouch.classList.toggle("active", !isCam);
+      menuInputCam.classList.toggle("active", isCam);
+      menuInputTouch.classList.toggle("active", !isCam);
+      setupCamRow.style.display = isCam ? "flex" : "none";
+      calibrateBtn.style.display = isCam ? "" : "none";
+      camSelect.style.display = isCam ? "" : "none";
+      if (!isCam) calibNudge.classList.remove("show");
+      updateSetupUI();
     }
 
     function syncModeUI() {
@@ -864,7 +759,8 @@
 
       boardTab = modeKey;
       renderBoard();
-      syncInputToggleUI();
+      syncInputUI();
+      if (musicTimer) startMusicLoop();
     }
 
     function selectMode(nextMode) {
@@ -873,14 +769,15 @@
       if (phase === "playing") {
         toggleMenu(false);
         resetGame();
-        setStatus(activeMode().label, "ready");
+        setStatus(`${activeMode().label} • ${inputMode === "cam" ? "Head Cam" : "Touch"}`, "ready");
         addPopup(`${activeMode().label} MODE`, canvas.width / 2, canvas.height / 2 - 58, modeKey === "nightmare" ? "#fb7185" : "#38bdf8");
       }
     }
 
     function loadBoard(key) {
       try {
-        const raw = JSON.parse(safeStorageGet(MODES[key].boardKey, "[]"));
+        const rawStr = safeStorageGet(MODES[key].boardKey, "") || safeStorageGet(MODES[key].legacyBoardKey, "[]");
+        const raw = JSON.parse(rawStr);
         return Array.isArray(raw) ? raw : [];
       } catch (_) { return []; }
     }
@@ -901,9 +798,9 @@
     }
 
     function renderBoard() {
-      tabNightmare.classList.toggle("active", boardTab === "nightmare");
-      tabHard.classList.toggle("active", boardTab === "hard");
       tabEasy.classList.toggle("active", boardTab === "easy");
+      tabHard.classList.toggle("active", boardTab === "hard");
+      tabNightmare.classList.toggle("active", boardTab === "nightmare");
       boardHeading.textContent = `Scoreboard — ${MODES[boardTab].label}`;
       const rows = loadBoard(boardTab);
       boardList.innerHTML = rows.length
@@ -933,11 +830,6 @@
       if (y < -threshold) dirs.push("UP"); else if (y > threshold) dirs.push("DOWN");
       if (x < -threshold) dirs.push("LEFT"); else if (x > threshold) dirs.push("RIGHT");
       return dirs.length ? dirs.join("-") : "CENTER";
-    }
-
-    function setStatus(text, state = "loading") {
-      statusEl.textContent = text;
-      statusDot.className = state === "ready" ? "ready" : state === "error" ? "error" : "";
     }
 
     function roundRect(c, x, y, w, h, r) {
@@ -975,17 +867,18 @@
       for (const c of cams) {
         const opt = document.createElement("option");
         opt.value = c.deviceId;
-        opt.textContent = c.label || `Camera (${c.deviceId.slice(0, 8)})`;
+        opt.textContent = c.label || `Camera (${c.deviceId.slice(0, 6)})`;
         camSelect.appendChild(opt);
       }
-      const obs = cams.find(d => /obs/i.test(d.label));
-      const target = preferredId || obs?.deviceId || cams[0]?.deviceId || "";
+      const front = cams.find(c => /front|user|facetime/i.test(c.label));
+      const obs = cams.find(c => /obs/i.test(c.label));
+      const target = preferredId || front?.deviceId || obs?.deviceId || cams[0]?.deviceId || "";
       if (target) camSelect.value = target;
       return target;
     }
 
     async function startCamera(deviceId = "") {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error("No getUserMedia API");
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera API unavailable");
       if (currentStream) currentStream.getTracks().forEach(t => t.stop());
       const baseVideo = {
         width: { ideal: isMobileLike ? 480 : 640, max: 1280 },
@@ -1008,19 +901,48 @@
     }
 
     async function initModel() {
-      const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
-      const vision = await visionMod.FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-      );
-      const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-      const delegates = isMobileLike ? ["CPU", "GPU"] : ["GPU", "CPU"];
-      for (const delegate of delegates) {
-        try {
-          faceLandmarker = await visionMod.FaceLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath, delegate }, runningMode: "VIDEO", numFaces: 1
-          });
-          return;
-        } catch (err) { if (delegate === delegates[delegates.length - 1]) throw err; }
+      if (faceLandmarker || modelLoading) return;
+      modelLoading = true;
+      try {
+        const visionMod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+        const vision = await visionMod.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        const modelAssetPath = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+        const delegates = isMobileLike ? ["CPU", "GPU"] : ["GPU", "CPU"];
+        for (const delegate of delegates) {
+          try {
+            faceLandmarker = await visionMod.FaceLandmarker.createFromOptions(vision, {
+              baseOptions: { modelAssetPath, delegate }, runningMode: "VIDEO", numFaces: 1
+            });
+            return;
+          } catch (err) { if (delegate === delegates[delegates.length - 1]) throw err; }
+        }
+      } finally {
+        modelLoading = false;
+      }
+    }
+
+    async function enableHeadCamFlow() {
+      unlockAudioOnGesture();
+      inputMode = "cam";
+      syncInputUI();
+      setStatus("Starting camera...", "loading");
+      faceStateEl.textContent = "Starting camera...";
+      faceStateEl.classList.remove("ok");
+      try {
+        await startCamera(camSelect.value);
+        setStatus("Loading face tracker...", "loading");
+        faceStateEl.textContent = "Loading face tracker...";
+        await initModel();
+        setStatus("Camera ready", "ready");
+        updateSetupUI();
+      } catch (_) {
+        cameraReady = false;
+        faceDetected = false;
+        setStatus("Cam blocked — Touch ready", "error");
+        faceStateEl.textContent = "Blocked (use Touch or HTTPS)";
+        faceStateEl.classList.remove("ok");
       }
     }
 
@@ -1031,25 +953,19 @@
     }
 
     function updateSetupUI() {
-      if (phase !== "setup") return;
-      if (inputMode === "keys") {
-        faceStateEl.textContent = "Touch / Keys ready";
-        faceStateEl.classList.add("ok");
-        setupStartBtn.disabled = false;
-        return;
-      }
-      if (!cameraReady || !faceLandmarker) {
-        faceStateEl.textContent = "Camera unavailable (Tap to play)";
+      if (inputMode !== "cam") return;
+      if (!cameraReady) {
+        faceStateEl.textContent = "Camera off";
         faceStateEl.classList.remove("ok");
-        setupStartBtn.disabled = false;
+      } else if (!faceLandmarker) {
+        faceStateEl.textContent = modelLoading ? "Loading tracker..." : "Tracker unavailable";
+        faceStateEl.classList.remove("ok");
       } else if (faceDetected) {
         faceStateEl.textContent = distanceHint ? `Face locked • ${distanceHint}` : "Face locked";
         faceStateEl.classList.add("ok");
-        setupStartBtn.disabled = false;
       } else {
-        faceStateEl.textContent = "Center face (or tap Play for Touch)";
+        faceStateEl.textContent = "Center face in frame";
         faceStateEl.classList.remove("ok");
-        setupStartBtn.disabled = false;
       }
     }
 
@@ -1070,28 +986,41 @@
       toggleMenu(false); paused = false; pauseBtn.textContent = "Pause";
       setupOverlay.classList.add("hidden");
 
-      if (inputMode !== "cam" || !faceDetected) {
-        inputMode = inputMode === "cam" ? "keys" : inputMode;
-        syncInputToggleUI();
-        calibratedOnce = true; phase = "playing";
-        setStatus(activeMode().label, "ready");
-        resetGame(); return;
+      if (inputMode !== "cam" || !cameraReady || !faceLandmarker) {
+        calibratedOnce = true;
+        phase = "playing";
+        setStatus(`${activeMode().label} • ${inputMode === "cam" ? "No Cam (Touch)" : "Touch"}`, "ready");
+        resetGame();
+        return;
       }
-      calibTimer = CALIBRATE_DURATION; calibStartAfter = startGameAfter;
-      calibSamples = { nx: rawNose.x, ny: rawNose.y, roll: rawRoll, pitch: rawPitchRatio, n: 1 };
+
+      calibTimer = CALIBRATE_DURATION;
+      calibStartAfter = startGameAfter;
+      calibSamples = { nx: 0, ny: 0, roll: 0, pitch: 0, n: 0 };
+      if (faceDetected) {
+        calibSamples = { nx: rawNose.x, ny: rawNose.y, roll: rawRoll, pitch: rawPitchRatio, n: 1 };
+      }
       playTone(540, 0.06, "sine", 0.04, 720);
     }
 
     function finishCalibration() {
-      const n = Math.max(1, calibSamples.n);
-      centerOffset = { x: calibSamples.nx / n, y: calibSamples.ny / n };
-      neutralRoll = calibSamples.roll / n; neutralPitchRatio = calibSamples.pitch / n;
-      rollFilter.reset(); pitchFilter.reset(); noseXFilter.reset(); noseYFilter.reset();
-      calibratedOnce = true; calibTimer = 0;
-      addPopup("LOCKED", canvas.width / 2, canvas.height / 2 - 58, "#38bdf8");
-      playTone(740, 0.08, "triangle", 0.05, 980);
+      if (calibSamples.n > 0) {
+        const n = calibSamples.n;
+        centerOffset = { x: calibSamples.nx / n, y: calibSamples.ny / n };
+        neutralRoll = calibSamples.roll / n;
+        neutralPitchRatio = calibSamples.pitch / n;
+        rollFilter.reset(); pitchFilter.reset(); noseXFilter.reset(); noseYFilter.reset();
+        addPopup("HEAD CENTERED", canvas.width / 2, canvas.height / 2 - 58, "#38bdf8");
+        playTone(740, 0.08, "triangle", 0.05, 980);
+      } else {
+        addPopup("NO FACE — TOUCH ACTIVE", canvas.width / 2, canvas.height / 2 - 58, "#fbbf24");
+      }
+      calibratedOnce = true;
+      calibTimer = 0;
       if (calibStartAfter || phase === "setup") {
-        phase = "playing"; setStatus(activeMode().label, "ready"); resetGame();
+        phase = "playing";
+        setStatus(`${activeMode().label} • Head Cam`, "ready");
+        resetGame();
       }
       calibStartAfter = false;
     }
@@ -1106,30 +1035,61 @@
     }
 
     function updateTracking(nowMs, dt) {
-      if (phase !== "playing" || !calibratedOnce || paused || calibTimer > 0) {
-        if (inputMode === "cam" && calibTimer > 0 && cameraReady && faceLandmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      if (inputMode === "cam" && cameraReady && faceLandmarker && video.readyState >= 2) {
+        if (nowMs - lastTrackRunMs >= trackIntervalMs && video.currentTime !== lastVideoTime) {
           lastVideoTime = video.currentTime;
+          lastTrackRunMs = nowMs;
+
           trackCtx.save(); trackCtx.scale(-1, 1);
           trackCtx.drawImage(video, -trackCanvas.width, 0, trackCanvas.width, trackCanvas.height);
           trackCtx.restore();
-          const res = faceLandmarker.detectForVideo(trackCanvas, nowMs);
-          const lm = res.faceLandmarks?.[0];
-          if (lm) {
-            const nose = lm[1], lEye = lm[33], rEye = lm[263];
-            const dx = rEye.x - lEye.x, dy = rEye.y - lEye.y;
-            const span = Math.max(0.02, Math.hypot(dx, dy));
-            calibSamples.nx += nose.x; calibSamples.ny += nose.y;
-            calibSamples.roll += Math.atan2(dy, dx);
-            calibSamples.pitch += (nose.y - (lEye.y + rEye.y) * 0.5) / span;
-            calibSamples.n++;
+
+          const t0 = performance.now();
+          const faceRes = faceLandmarker.detectForVideo(trackCanvas, nowMs);
+          inferMs = performance.now() - t0;
+
+          if (inferMs > 75) trackIntervalMs = 100;
+          else if (inferMs > 42) trackIntervalMs = 66;
+          else trackIntervalMs = 33;
+
+          const lm = faceRes.faceLandmarks?.[0];
+          if (!lm) {
+            lostFaceSec += dt;
+            if (lostFaceSec > 0.6) faceDetected = false;
+            if (lostFaceSec > 1.8 && !pointerDragging) { targetPos.x *= 0.9; targetPos.y *= 0.9; }
+            updateSetupUI();
+          } else {
+            faceDetected = true;
+            lostFaceSec = 0;
+            const tSec = nowMs / 1000;
+            const nose = lm[1], leftEye = lm[33], rightEye = lm[263];
+            const dx = rightEye.x - leftEye.x, dy = rightEye.y - leftEye.y;
+            const eyeSpan = Math.max(0.02, Math.hypot(dx, dy));
+            distanceHint = eyeSpan > 0.34 ? "too close" : eyeSpan < 0.085 ? "move closer" : "good distance";
+
+            rawNose = { x: noseXFilter.filter(nose.x, tSec), y: noseYFilter.filter(nose.y, tSec) };
+            rawRoll = rollFilter.filter(Math.atan2(dy, dx), tSec);
+            rawPitchRatio = pitchFilter.filter((nose.y - (leftEye.y + rightEye.y) * 0.5) / eyeSpan, tSec);
+
+            if (calibTimer > 0) {
+              calibSamples.nx += rawNose.x;
+              calibSamples.ny += rawNose.y;
+              calibSamples.roll += rawRoll;
+              calibSamples.pitch += rawPitchRatio;
+              calibSamples.n++;
+            }
+            updateSetupUI();
           }
-          calibTimer -= dt;
-          if (calibTimer <= 0) finishCalibration();
         }
+      }
+
+      if (calibTimer > 0 && !paused) {
+        calibTimer -= dt;
+        if (calibTimer <= 0) finishCalibration();
         return;
       }
 
-      if (pointerDragging) return;
+      if (phase !== "playing" || !calibratedOnce || paused || pointerDragging) return;
 
       if (inputMode === "keys") {
         let kx = 0, ky = 0;
@@ -1148,45 +1108,7 @@
         return;
       }
 
-      if (!cameraReady || !faceLandmarker || video.readyState < 2) return;
-      if (nowMs - lastTrackRunMs < trackIntervalMs) return;
-      if (video.currentTime === lastVideoTime) {
-        lostFaceSec += dt;
-        if (lostFaceSec > 1.8) { faceDetected = false; targetPos.x *= 0.9; targetPos.y *= 0.9; updateSetupUI(); }
-        return;
-      }
-      lastVideoTime = video.currentTime; lastTrackRunMs = nowMs;
-
-      trackCtx.save(); trackCtx.scale(-1, 1);
-      trackCtx.drawImage(video, -trackCanvas.width, 0, trackCanvas.width, trackCanvas.height);
-      trackCtx.restore();
-
-      const t0 = performance.now();
-      const faceRes = faceLandmarker.detectForVideo(trackCanvas, nowMs);
-      inferMs = performance.now() - t0;
-
-      if (inferMs > 75) trackIntervalMs = 100;
-      else if (inferMs > 42) trackIntervalMs = 66;
-      else trackIntervalMs = 33;
-
-      const lm = faceRes.faceLandmarks?.[0];
-      if (!lm) {
-        lostFaceSec += dt;
-        if (lostFaceSec > 0.6) faceDetected = false;
-        if (lostFaceSec > 1.8) { targetPos.x *= 0.9; targetPos.y *= 0.9; }
-        updateSetupUI(); return;
-      }
-
-      faceDetected = true; lostFaceSec = 0;
-      const tSec = nowMs / 1000;
-      const nose = lm[1], leftEye = lm[33], rightEye = lm[263];
-      const dx = rightEye.x - leftEye.x, dy = rightEye.y - leftEye.y;
-      const eyeSpan = Math.max(0.02, Math.hypot(dx, dy));
-      distanceHint = eyeSpan > 0.34 ? "too close" : eyeSpan < 0.085 ? "move closer" : "good distance";
-
-      rawNose = { x: noseXFilter.filter(nose.x, tSec), y: noseYFilter.filter(nose.y, tSec) };
-      rawRoll = rollFilter.filter(Math.atan2(dy, dx), tSec);
-      rawPitchRatio = pitchFilter.filter((nose.y - (leftEye.y + rightEye.y) * 0.5) / eyeSpan, tSec);
+      if (!faceDetected) return;
 
       const rawX = (((rawRoll - neutralRoll) / 0.24) * 0.52 + ((rawNose.x - centerOffset.x) * 3.2) * 0.48) * sensitivity;
       const rawY = (((rawPitchRatio - neutralPitchRatio) / 0.20) * 0.52 + ((rawNose.y - centerOffset.y) * 3.4) * 0.48) * sensitivity;
@@ -1195,9 +1117,13 @@
       if (Math.abs(rawX) < 0.14 && Math.abs(rawY) < 0.14 && stepDelta < 0.045) {
         stillHoldSec += dt;
         const k = 1 - Math.exp(-0.22 * dt);
-        neutralRoll += (rawRoll - neutralRoll) * k; neutralPitchRatio += (rawPitchRatio - neutralPitchRatio) * k;
-        centerOffset.x += (rawNose.x - centerOffset.x) * k; centerOffset.y += (rawNose.y - centerOffset.y) * k;
-      } else { stillHoldSec = Math.max(0, stillHoldSec - dt * 2.5); }
+        neutralRoll += (rawRoll - neutralRoll) * k;
+        neutralPitchRatio += (rawPitchRatio - neutralPitchRatio) * k;
+        centerOffset.x += (rawNose.x - centerOffset.x) * k;
+        centerOffset.y += (rawNose.y - centerOffset.y) * k;
+      } else {
+        stillHoldSec = Math.max(0, stillHoldSec - dt * 2.5);
+      }
       prevTarget = { x: rawX, y: rawY };
 
       if (stillHoldSec > 0.22 && Math.abs(rawX) < 0.11 && Math.abs(rawY) < 0.11) {
@@ -1378,13 +1304,10 @@
       if (phase === "playing") {
         if (pointerDragging) {
           const tx = cx + targetPos.x * BOUND_X, ty = cy + targetPos.y * BOUND_Y;
-          ctx.beginPath();
-          ctx.arc(tx, ty, PLAYER_RADIUS + 14, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(tx, ty, PLAYER_RADIUS + 14, 0, Math.PI * 2);
           ctx.strokeStyle = isNightmare ? "rgba(251, 113, 133, 0.45)" : "rgba(56, 189, 248, 0.45)";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
+          ctx.lineWidth = 2.5; ctx.stroke();
         }
-
         for (let i = 0; i < trail.length - 1; i++) {
           const t = (i + 1) / trail.length;
           ctx.beginPath(); ctx.arc(trail[i].x, trail[i].y, 12 + t * 18, 0, Math.PI * 2);
@@ -1418,7 +1341,7 @@
         });
 
         const hz = Math.round(1000 / trackIntervalMs);
-        const perfText = inputMode === "cam" ? `${fps} FPS • ${inferMs.toFixed(0)}ms • ${hz}Hz` : `${fps} FPS • TOUCH`;
+        const perfText = inputMode === "cam" && cameraReady ? `${fps} FPS • ${inferMs.toFixed(0)}ms • ${hz}Hz` : `${fps} FPS • TOUCH`;
         ctx.font = "600 14px system-ui, sans-serif";
         drawPill(canvas.width - ctx.measureText(perfText).width - 48, 22, perfText, { color: "#94a3b8", font: "600 14px system-ui, sans-serif", h: 34 });
       }
@@ -1428,7 +1351,8 @@
         ctx.fillStyle = "rgba(5,7,12,0.45)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.beginPath(); ctx.arc(cx, cy - 10, 56, 0, Math.PI * 2); ctx.strokeStyle = "rgba(148,163,184,0.28)"; ctx.lineWidth = 8; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy - 10, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 8; ctx.stroke();
-        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 22px system-ui, sans-serif"; ctx.fillText("Hold Center", cx, cy + 78); ctx.textAlign = "start";
+        ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 22px system-ui, sans-serif";
+        ctx.fillText(faceDetected ? "Hold Center" : "Looking for Face...", cx, cy + 78); ctx.textAlign = "start";
       } else if (phase === "playing" && paused && !gameOver) {
         ctx.fillStyle = "rgba(5,7,12,0.62)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "800 54px system-ui, sans-serif"; ctx.fillText("Paused", cx, cy - 8); ctx.textAlign = "start";
@@ -1463,6 +1387,7 @@
     }
 
     async function toggleFullscreen() {
+      if (!canFullscreen) return;
       try {
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
           if (wrapEl.requestFullscreen) await wrapEl.requestFullscreen();
@@ -1484,13 +1409,7 @@
     canvas.addEventListener("pointerdown", (e) => {
       unlockAudioOnGesture();
       if (phase !== "playing" || paused) return;
-
-      if (gameOver) {
-        e.preventDefault();
-        resetGame();
-        return;
-      }
-
+      if (gameOver) { e.preventDefault(); resetGame(); return; }
       e.preventDefault();
       pointerDragging = true;
       activePointerId = e.pointerId;
@@ -1512,42 +1431,43 @@
     window.addEventListener("pointerup", endPointerDrag);
     window.addEventListener("pointercancel", endPointerDrag);
 
-    inputToggleBtn.addEventListener("click", () => {
-      if (inputMode === "cam") {
-        inputMode = "keys";
-        calibNudge.classList.remove("show");
-        setStatus(phase === "playing" ? activeMode().label : "Touch Ready", "ready");
-      } else {
-        inputMode = "cam";
-        if (cameraReady) setStatus("Ready", "ready");
-        else startCamera(camSelect.value).then(() => setStatus("Ready", "ready")).catch(() => { inputMode = "keys"; setStatus("No Camera", "error"); syncInputToggleUI(); });
-      }
-      syncInputToggleUI();
-      updateSetupUI();
-    });
+    pickInputCam.addEventListener("click", () => { inputMode = "cam"; syncInputUI(); });
+    pickInputTouch.addEventListener("click", () => { inputMode = "keys"; syncInputUI(); });
+    menuInputCam.addEventListener("click", () => { inputMode = "cam"; syncInputUI(); if (!cameraReady) enableHeadCamFlow(); });
+    menuInputTouch.addEventListener("click", () => { inputMode = "keys"; syncInputUI(); setStatus(`${activeMode().label} • Touch`, "ready"); });
+
+    setupCamBtn.addEventListener("click", enableHeadCamFlow);
+    enableCamBtn.addEventListener("click", enableHeadCamFlow);
+    calibrateBtn.addEventListener("click", () => startCalibration(phase === "setup"));
+    menuCalibBtn.addEventListener("click", () => startCalibration(phase === "setup"));
+    calibNudge.addEventListener("click", () => startCalibration(false));
 
     pickEasy.addEventListener("click", () => selectMode("easy"));
     pickHard.addEventListener("click", () => selectMode("hard"));
     pickNightmare.addEventListener("click", () => selectMode("nightmare"));
-
     menuEasy.addEventListener("click", () => selectMode("easy"));
     menuHard.addEventListener("click", () => selectMode("hard"));
     menuNightmare.addEventListener("click", () => selectMode("nightmare"));
 
+    setupStartBtn.addEventListener("click", () => startCalibration(true));
     sensSlider.addEventListener("input", () => { sensitivity = Number(sensSlider.value); sensVal.textContent = `${sensitivity.toFixed(2)}x`; });
     pauseBtn.addEventListener("click", () => setPaused(!paused));
-    calibNudge.addEventListener("click", () => startCalibration(false));
-    setupStartBtn.addEventListener("click", () => startCalibration(true));
     menuBtn.addEventListener("click", () => toggleMenu());
     closeMenuBtn.addEventListener("click", () => { toggleMenu(false); if (phase === "playing" && !gameOver) setPaused(false); });
-    tabNightmare.addEventListener("click", () => { boardTab = "nightmare"; renderBoard(); });
-    tabHard.addEventListener("click", () => { boardTab = "hard"; renderBoard(); });
     tabEasy.addEventListener("click", () => { boardTab = "easy"; renderBoard(); });
-    clearBoardBtn.addEventListener("click", () => { safeStorageSet(MODES[boardTab].boardKey, "[]"); renderBoard(); });
-    camSelect.addEventListener("change", () => { inputMode = "cam"; syncInputToggleUI(); faceDetected = false; updateSetupUI(); startCamera(camSelect.value).catch(() => {}); });
+    tabHard.addEventListener("click", () => { boardTab = "hard"; renderBoard(); });
+    tabNightmare.addEventListener("click", () => { boardTab = "nightmare"; renderBoard(); });
+    clearBoardBtn.addEventListener("click", () => {
+      safeStorageSet(MODES[boardTab].boardKey, "[]");
+      safeStorageSet(MODES[boardTab].legacyBoardKey, "[]");
+      renderBoard();
+    });
+    camSelect.addEventListener("change", () => {
+      inputMode = "cam"; syncInputUI(); faceDetected = false;
+      startCamera(camSelect.value).then(() => { if (!faceLandmarker) initModel(); }).catch(() => {});
+    });
     sfxBtn.addEventListener("click", () => { unlockAudioOnGesture(); sfxEnabled = !sfxEnabled; sfxBtn.textContent = sfxEnabled ? "SFX: On" : "SFX: Off"; sfxBtn.classList.toggle("primary", sfxEnabled); });
-    musicBtn.addEventListener("click", () => { unlockAudioOnGesture(); musicEnabled = !musicEnabled; musicBtn.textContent = musicEnabled ? "Music: On" : "Music: Off"; musicBtn.classList.toggle("primary", musicEnabled); if (musicEnabled) startMusicLoop(); });
-    calibrateBtn.addEventListener("click", () => startCalibration(phase === "setup"));
+    musicBtn.addEventListener("click", () => { unlockAudioOnGesture(); musicEnabled = !musicEnabled; musicBtn.textContent = musicEnabled ? "Music: On" : "Music: Off"; musicBtn.classList.toggle("primary", musicEnabled); if (musicEnabled) startMusicLoop(); else if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } });
     fsBtn.addEventListener("click", toggleFullscreen);
     restartBtn.addEventListener("click", () => { toggleMenu(false); if (phase === "setup") startCalibration(true); else resetGame(); });
 
@@ -1566,17 +1486,10 @@
     async function init() {
       syncModeUI();
       requestAnimationFrame(loop);
-      try {
-        const preTarget = await populateCameras();
-        await startCamera(preTarget);
-        await initModel();
-        setStatus("Ready", "ready");
-      } catch (_) {
-        inputMode = "keys";
-        syncInputToggleUI();
-        setStatus("Ready (Touch)", "ready");
+      setStatus(isMobileLike ? "Ready (Touch default)" : "Ready", "ready");
+      if (!isMobileLike && navigator.mediaDevices?.enumerateDevices) {
+        try { await populateCameras(); } catch (_) {}
       }
-      updateSetupUI();
     }
 
     init();
